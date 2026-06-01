@@ -21,7 +21,9 @@ const navigation = computed(() => {
         { name: 'Paiements', href: 'payments.index', icon: 'payments', roles: ['admin', 'gestionnaire'] },
         { name: 'Tickets SAV', href: 'dashboard', icon: 'tickets', roles: ['admin', 'gestionnaire', 'technicien'] },
         { name: 'Garanties', href: 'dashboard', icon: 'warranties', roles: ['admin', 'gestionnaire', 'technicien'] },
-        { name: 'Rapports', href: 'dashboard', icon: 'reports', roles: ['admin'] },
+        { name: 'Rentabilité', href: 'reports.profitability', icon: 'reports', roles: ['admin', 'gestionnaire'] },
+        { name: 'Rapport financier', href: 'reports.financial', icon: 'reports', roles: ['admin'] },
+        { name: 'Encaissements', href: 'reports.collections', icon: 'payments', roles: ['admin', 'gestionnaire'] },
     ];
     return items.filter(item => item.roles.includes(role));
 });

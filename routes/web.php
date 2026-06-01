@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\CostAnalysisController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProductController;
@@ -22,9 +24,8 @@ Route::get('/', function () {
 
 Route::middleware(['auth', 'active'])->group(function () {
     // Dashboard — accessible à tous les rôles
-    Route::get('/dashboard', function () {
-        return Inertia::render('Dashboard');
-    })->middleware('verified')->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->middleware('verified')->name('dashboard');
 
     // Profile
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -53,6 +54,10 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::resource('payments', PaymentController::class)->only(['index', 'create', 'store', 'destroy']);
 
         Route::get('cost-analysis', [CostAnalysisController::class, 'index'])->name('cost-analysis.index');
+
+        Route::get('reports/profitability', [ReportController::class, 'profitability'])->name('reports.profitability');
+        Route::get('reports/financial', [ReportController::class, 'financial'])->name('reports.financial');
+        Route::get('reports/collections', [ReportController::class, 'collections'])->name('reports.collections');
     });
 
     // Technicien (+ admin/gestionnaire)

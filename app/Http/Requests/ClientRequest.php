@@ -42,7 +42,7 @@ class ClientRequest extends FormRequest
             'raison_sociale.required' => 'La raison sociale est obligatoire.',
             'type.required' => 'Le type de client est obligatoire.',
             'email.unique' => 'Cet email est déjà utilisé par un autre client.',
-            'telephone.regex' => 'Le téléphone doit être au format international (ex: +237698586208).',
+            'telephone.regex' => 'Le téléphone doit être au format international (ex: +2376xxxxxxxx).',
             'telephone.unique' => 'Ce numéro de téléphone est déjà utilisé par un autre client.',
         ];
     }
