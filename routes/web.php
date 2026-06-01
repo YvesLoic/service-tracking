@@ -3,12 +3,15 @@
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\CostAnalysisController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\ReportController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PurchaseOrderController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SavReportController;
+use App\Http\Controllers\SavTicketController;
+use App\Http\Controllers\WarrantyController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -62,7 +65,13 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     // Technicien (+ admin/gestionnaire)
     Route::middleware('role:admin,gestionnaire,technicien')->group(function () {
-        // SAV tickets, warranties — Phase 3+
+        Route::resource('warranties', WarrantyController::class)->only(['index', 'show']);
+
+        Route::resource('sav-tickets', SavTicketController::class)->only(['index', 'create', 'store', 'show']);
+        Route::post('sav-tickets/{sav_ticket}/assign', [SavTicketController::class, 'assign'])->name('sav-tickets.assign');
+        Route::post('sav-tickets/{sav_ticket}/update-status', [SavTicketController::class, 'updateStatus'])->name('sav-tickets.update-status');
+
+        Route::get('sav-reports', [SavReportController::class, 'index'])->name('sav-reports.index');
     });
 });
 
