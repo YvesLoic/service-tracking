@@ -26,11 +26,9 @@
 **Durée estimée : 1 semaine**
 **Objectif : Poser les fondations techniques du projet.**
 
-> **TODO (branche `feature/phase_0`)** — Corrections à appliquer avant merge :
-> - [ ] Ajouter contrainte `unique` sur `clients.email` (nullable unique)
-> - [ ] Ajouter contrainte `unique` sur `clients.telephone` (nullable unique)
->
-> **Impact** : Ces contraintes sont requises par la **Phase 1.1 (Gestion des clients)** qui implémente la validation côté serveur (`unique:clients,email`) lors de la création/modification de clients. Sans ces contraintes en BD, l'unicité ne serait garantie que côté applicatif. A corriger sur `feature/phase_0` avant merge dans `main`.
+> **Correctif appliqué (branche `feature/phase_0`, commit abdbef4)** :
+> - [x] Contrainte `unique` sur `clients.email` (nullable unique)
+> - [x] Contrainte `unique` sur `clients.telephone` (nullable unique)
 
 ### 0.1 — Mise en place de l'environnement de développement [FAIT]
 
