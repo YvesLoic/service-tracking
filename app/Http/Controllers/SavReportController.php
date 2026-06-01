@@ -39,13 +39,38 @@ class SavReportController extends Controller
             ->orderByDesc('ticket_count')
             ->get()
             ->map(function ($row) {
-                $unitsSold = DB::table('invoice_items')
+                $unitsSold = (int) DB::table('invoice_items')
                     ->join('invoices', 'invoice_items.invoice_id', '=', 'invoices.id')
                     ->where('invoice_items.product_id', $row->id)
                     ->whereNotIn('invoices.status', ['brouillon', 'annulee'])
                     ->sum('invoice_items.quantity');
-                $row->units_sold = (int) $unitsSold;
+
+                $revenue = (float) DB::table('invoice_items')
+                    ->join('invoices', 'invoice_items.invoice_id', '=', 'invoices.id')
+                    ->where('invoice_items.product_id', $row->id)
+                    ->whereNotIn('invoices.status', ['brouillon', 'annulee'])
+                    ->sum('invoice_items.total_price');
+
+                $cost = (float) DB::table('invoice_items')
+                    ->join('invoices', 'invoice_items.invoice_id', '=', 'invoices.id')
+                    ->join('products', 'invoice_items.product_id', '=', 'products.id')
+                    ->where('invoice_items.product_id', $row->id)
+                    ->whereNotIn('invoices.status', ['brouillon', 'annulee'])
+                    ->sum(DB::raw('products.purchase_price * invoice_items.quantity'));
+
+                $savCost = (float) SavTicket::where('product_id', $row->id)
+                    ->where('is_under_warranty', true)->sum('total_cost');
+
+                $netMargin = $revenue - $cost - round($revenue * 1.1925 * 0.055, 2);
+                $realProfit = $netMargin - $savCost;
+
+                $row->units_sold = $unitsSold;
                 $row->fault_rate = $unitsSold > 0 ? round($row->ticket_count / $unitsSold * 100, 1) : 0;
+                $row->revenue = $revenue;
+                $row->net_margin = round($netMargin, 2);
+                $row->sav_cost = $savCost;
+                $row->real_profit = round($realProfit, 2);
+                $row->real_pct = $revenue > 0 ? round($realProfit / $revenue * 100, 1) : 0;
                 return $row;
             });
 

@@ -39,6 +39,12 @@ function submitAssign() {
     assignForm.post(route('sav-tickets.assign', t.id), { onSuccess: () => { showAssign.value = false; } });
 }
 
+// Comment form
+const commentForm = useForm({ body: '' });
+function submitComment() {
+    commentForm.post(route('sav-tickets.comment', t.id), { onSuccess: () => { commentForm.body = ''; } });
+}
+
 // Status update modal
 const showStatusModal = ref(false);
 const targetStatus = ref('');
@@ -154,6 +160,34 @@ const slaResolutionBreached = props.sla && t.resolved_at && t.opened_at
             <div v-if="t.resolution_notes" class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
                 <h3 class="text-sm font-semibold uppercase tracking-wider text-gray-500 mb-2">Notes de résolution</h3>
                 <p class="whitespace-pre-line text-sm text-gray-700">{{ t.resolution_notes }}</p>
+            </div>
+
+            <!-- Comments -->
+            <div class="rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
+                <div class="border-b border-gray-100 px-6 py-4">
+                    <h3 class="text-sm font-semibold uppercase tracking-wider text-gray-500">Fil de discussion ({{ t.comments?.length || 0 }})</h3>
+                </div>
+
+                <div v-if="t.comments?.length" class="divide-y divide-gray-50">
+                    <div v-for="comment in t.comments" :key="comment.id" class="px-6 py-4">
+                        <div class="flex items-center gap-2 mb-1">
+                            <div class="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700">{{ comment.user?.name?.charAt(0).toUpperCase() }}</div>
+                            <span class="text-sm font-medium text-gray-900">{{ comment.user?.name }}</span>
+                            <span class="text-xs text-gray-400">{{ fmtDate(comment.created_at) }}</span>
+                        </div>
+                        <p class="ml-9 whitespace-pre-line text-sm text-gray-700">{{ comment.body }}</p>
+                    </div>
+                </div>
+                <div v-else class="px-6 py-6 text-center text-sm text-gray-400">Aucun commentaire.</div>
+
+                <!-- Add comment form -->
+                <div class="border-t border-gray-100 px-6 py-4">
+                    <form @submit.prevent="submitComment" class="flex gap-3">
+                        <textarea v-model="commentForm.body" rows="2" placeholder="Ajouter un commentaire..." class="flex-1 rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500" />
+                        <PrimaryButton :disabled="commentForm.processing || !commentForm.body.trim()" class="self-end">Envoyer</PrimaryButton>
+                    </form>
+                    <InputError :message="commentForm.errors.body" class="mt-1" />
+                </div>
             </div>
         </div>
 

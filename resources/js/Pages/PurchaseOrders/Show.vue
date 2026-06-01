@@ -58,6 +58,7 @@ function cancelPO() { router.post(route('purchase-orders.cancel', po.id), {}, { 
                     <StatusBadge :label="statusLabels[po.status]" :color="statusColors[po.status]" />
                 </div>
                 <div class="flex gap-2">
+                    <a :href="route('purchase-orders.pdf', po.id)"><SecondaryButton>Télécharger PDF</SecondaryButton></a>
                     <Link v-if="canEdit" :href="route('purchase-orders.edit', po.id)">
                         <SecondaryButton>Modifier</SecondaryButton>
                     </Link>

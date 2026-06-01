@@ -50,6 +50,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('purchase-orders/{purchase_order}/submit', [PurchaseOrderController::class, 'submit'])->name('purchase-orders.submit');
         Route::post('purchase-orders/{purchase_order}/validate', [PurchaseOrderController::class, 'validate'])->name('purchase-orders.validate');
         Route::post('purchase-orders/{purchase_order}/cancel', [PurchaseOrderController::class, 'cancel'])->name('purchase-orders.cancel');
+        Route::get('purchase-orders/{purchase_order}/pdf', [PurchaseOrderController::class, 'pdf'])->name('purchase-orders.pdf');
 
         Route::resource('invoices', InvoiceController::class)->only(['index', 'create', 'store', 'show', 'destroy']);
         Route::post('invoices/{invoice}/emit', [InvoiceController::class, 'emit'])->name('invoices.emit');
@@ -61,8 +62,10 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('cost-analysis', [CostAnalysisController::class, 'index'])->name('cost-analysis.index');
 
         Route::get('reports/profitability', [ReportController::class, 'profitability'])->name('reports.profitability');
+        Route::get('reports/profitability/export', [ReportController::class, 'exportProfitability'])->name('reports.profitability.export');
         Route::get('reports/financial', [ReportController::class, 'financial'])->name('reports.financial');
         Route::get('reports/collections', [ReportController::class, 'collections'])->name('reports.collections');
+        Route::get('reports/collections/export', [ReportController::class, 'exportCollections'])->name('reports.collections.export');
     });
 
     // Technicien (+ admin/gestionnaire)
@@ -71,6 +74,7 @@ Route::middleware(['auth', 'active'])->group(function () {
 
         Route::resource('sav-tickets', SavTicketController::class)->only(['index', 'create', 'store', 'show']);
         Route::post('sav-tickets/{sav_ticket}/assign', [SavTicketController::class, 'assign'])->name('sav-tickets.assign');
+        Route::post('sav-tickets/{sav_ticket}/comment', [SavTicketController::class, 'addComment'])->name('sav-tickets.comment');
         Route::post('sav-tickets/{sav_ticket}/update-status', [SavTicketController::class, 'updateStatus'])->name('sav-tickets.update-status');
 
         Route::get('sav-reports', [SavReportController::class, 'index'])->name('sav-reports.index');

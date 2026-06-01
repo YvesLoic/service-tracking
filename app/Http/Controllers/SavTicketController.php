@@ -107,6 +107,18 @@ class SavTicketController extends Controller
             ->with('success', 'Ticket SAV créé.' . ($warranty ? ' Produit sous garantie.' : ' Produit hors garantie.'));
     }
 
+    public function addComment(Request $request, SavTicket $savTicket)
+    {
+        $request->validate(['body' => ['required', 'string', 'max:5000']]);
+
+        $savTicket->comments()->create([
+            'user_id' => $request->user()->id,
+            'body' => $request->body,
+        ]);
+
+        return back()->with('success', 'Commentaire ajouté.');
+    }
+
     public function show(SavTicket $savTicket)
     {
         $savTicket->load([
@@ -115,6 +127,7 @@ class SavTicketController extends Controller
             'assignee:id,name',
             'creator:id,name',
             'warranty',
+            'comments.user:id,name',
         ]);
 
         $savTicket->resolution_time_hours = $savTicket->resolution_time_hours;

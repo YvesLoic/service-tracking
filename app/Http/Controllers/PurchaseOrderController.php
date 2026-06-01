@@ -6,6 +6,7 @@ use App\Enums\PurchaseOrderStatus;
 use App\Models\Client;
 use App\Models\Product;
 use App\Models\PurchaseOrder;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -224,5 +225,18 @@ class PurchaseOrderController extends Controller
         $purchaseOrder->update(['status' => PurchaseOrderStatus::Annule]);
 
         return back()->with('success', 'Bon de commande annulé.');
+    }
+
+    public function pdf(PurchaseOrder $purchaseOrder)
+    {
+        $purchaseOrder->load([
+            'client:id,raison_sociale,adresse,ville,email,telephone',
+            'items.product:id,name,reference',
+            'validator:id,name',
+        ]);
+
+        $pdf = Pdf::loadView('pdf.purchase-order', compact('purchaseOrder'));
+
+        return $pdf->download("{$purchaseOrder->reference}.pdf");
     }
 }

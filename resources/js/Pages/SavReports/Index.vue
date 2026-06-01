@@ -60,23 +60,29 @@ const trendSeries = computed(() => [{ name: 'Tickets', data: props.ticketTrend.m
             <!-- Fault rate by product -->
             <div class="rounded-xl bg-white shadow-sm ring-1 ring-gray-200 overflow-x-auto">
                 <div class="border-b border-gray-100 px-6 py-4">
-                    <h3 class="text-sm font-semibold uppercase tracking-wider text-gray-500">Taux de pannes par produit</h3>
+                    <h3 class="text-sm font-semibold uppercase tracking-wider text-gray-500">Taux de pannes et rentabilité corrigée par produit</h3>
                 </div>
                 <table class="min-w-full divide-y divide-gray-100">
                     <thead class="bg-gray-50">
                         <tr>
-                            <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500">Produit</th>
-                            <th class="px-6 py-3 text-right text-xs font-semibold uppercase text-gray-500">Unités vendues</th>
-                            <th class="px-6 py-3 text-right text-xs font-semibold uppercase text-gray-500">Tickets SAV</th>
-                            <th class="px-6 py-3 text-right text-xs font-semibold uppercase text-gray-500">Taux de panne</th>
+                            <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-gray-500">Produit</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold uppercase text-gray-500">Vendues</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold uppercase text-gray-500">Tickets</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold uppercase text-gray-500">Taux panne</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold uppercase text-gray-500">Marge nette</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold uppercase text-gray-500">Coût SAV</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold uppercase text-gray-500">Rentabilité réelle</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-50">
                         <tr v-for="p in faultByProduct" :key="p.id" class="hover:bg-gray-50">
-                            <td class="px-6 py-3 text-sm"><span class="font-medium text-gray-900">{{ p.name }}</span> <span class="text-xs text-gray-400">{{ p.reference }}</span></td>
-                            <td class="px-6 py-3 text-right text-sm">{{ p.units_sold }}</td>
-                            <td class="px-6 py-3 text-right text-sm font-medium" :class="p.ticket_count > 0 ? 'text-red-600' : ''">{{ p.ticket_count }}</td>
-                            <td class="px-6 py-3 text-right text-sm font-semibold" :class="p.fault_rate > 10 ? 'text-red-600' : p.fault_rate > 5 ? 'text-yellow-600' : 'text-green-600'">{{ p.fault_rate }}%</td>
+                            <td class="px-4 py-3 text-sm"><span class="font-medium text-gray-900">{{ p.name }}</span> <span class="text-xs text-gray-400">{{ p.reference }}</span></td>
+                            <td class="px-4 py-3 text-right text-sm">{{ p.units_sold }}</td>
+                            <td class="px-4 py-3 text-right text-sm font-medium" :class="p.ticket_count > 0 ? 'text-red-600' : ''">{{ p.ticket_count }}</td>
+                            <td class="px-4 py-3 text-right text-sm font-semibold" :class="p.fault_rate > 10 ? 'text-red-600' : p.fault_rate > 5 ? 'text-yellow-600' : 'text-green-600'">{{ p.fault_rate }}%</td>
+                            <td class="px-4 py-3 text-right text-sm">{{ fmt(p.net_margin) }}</td>
+                            <td class="px-4 py-3 text-right text-sm" :class="p.sav_cost > 0 ? 'text-orange-600 font-medium' : 'text-gray-400'">{{ fmt(p.sav_cost) }}</td>
+                            <td class="px-4 py-3 text-right text-sm font-semibold" :class="p.real_pct >= 20 ? 'text-green-700' : p.real_pct >= 10 ? 'text-yellow-700' : 'text-red-700'">{{ fmt(p.real_profit) }} <span class="text-xs">({{ p.real_pct }}%)</span></td>
                         </tr>
                     </tbody>
                 </table>

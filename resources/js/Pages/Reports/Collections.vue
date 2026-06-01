@@ -34,7 +34,15 @@ const onTimeRate = computed(() => {
 <template>
     <Head title="Suivi des encaissements" />
     <AuthenticatedLayout>
-        <template #header><h1 class="text-xl font-semibold text-gray-900">Suivi des encaissements</h1></template>
+        <template #header>
+            <div class="flex items-center justify-between">
+                <h1 class="text-xl font-semibold text-gray-900">Suivi des encaissements</h1>
+                <a :href="route('reports.collections.export')" class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+                    Export Excel
+                </a>
+            </div>
+        </template>
 
         <div class="space-y-6">
             <!-- KPIs -->

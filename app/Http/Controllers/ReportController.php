@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\CollectionsExport;
+use App\Exports\ProfitabilityExport;
 use App\Models\Client;
 use App\Models\Invoice;
 use App\Models\Payment;
@@ -11,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ReportController extends Controller
 {
@@ -249,6 +252,83 @@ class ReportController extends Controller
             'paidLate' => $paidLate,
             'cashFlow' => $cashFlow->map(fn (TrendValue $v) => ['date' => $v->date, 'value' => (float) $v->aggregate]),
         ]);
+    }
+
+    public function exportProfitability(Request $request)
+    {
+        $data = $this->getProfitabilityData($request);
+
+        return Excel::download(new ProfitabilityExport($data->toArray()), 'rentabilite-produits.xlsx');
+    }
+
+    public function exportCollections()
+    {
+        $data = $this->getCollectionsData();
+
+        return Excel::download(new CollectionsExport($data->toArray()), 'encaissements.xlsx');
+    }
+
+    private function getProfitabilityData(Request $request)
+    {
+        $dateFrom = $request->input('date_from');
+        $dateTo = $request->input('date_to');
+        $clientId = $request->input('client_id');
+        $category = $request->input('category');
+
+        return DB::table('invoice_items')
+            ->join('invoices', 'invoice_items.invoice_id', '=', 'invoices.id')
+            ->join('products', 'invoice_items.product_id', '=', 'products.id')
+            ->whereNotIn('invoices.status', ['brouillon', 'annulee'])
+            ->when($dateFrom, fn ($q) => $q->whereDate('invoices.issued_at', '>=', $dateFrom))
+            ->when($dateTo, fn ($q) => $q->whereDate('invoices.issued_at', '<=', $dateTo))
+            ->when($clientId, fn ($q) => $q->where('invoices.client_id', $clientId))
+            ->when($category, fn ($q) => $q->where('products.category', $category))
+            ->select(
+                'products.id', 'products.name', 'products.reference', 'products.category',
+                DB::raw('SUM(invoice_items.quantity) as qty_sold'),
+                DB::raw('SUM(invoice_items.total_price) as revenue'),
+                DB::raw('SUM(products.purchase_price * invoice_items.quantity) as cost'),
+            )
+            ->groupBy('products.id', 'products.name', 'products.reference', 'products.category')
+            ->get()
+            ->map(function ($row) {
+                $grossMargin = $row->revenue - $row->cost;
+                $grossPct = $row->revenue > 0 ? round($grossMargin / $row->revenue * 100, 1) : 0;
+                $irAmount = round($row->revenue * 1.1925 * 0.055, 2);
+                $netMargin = $grossMargin - $irAmount;
+                $netPct = $row->revenue > 0 ? round($netMargin / $row->revenue * 100, 1) : 0;
+                return [
+                    'name' => $row->name, 'reference' => $row->reference, 'category' => $row->category,
+                    'qty_sold' => (int) $row->qty_sold, 'revenue' => (float) $row->revenue, 'cost' => (float) $row->cost,
+                    'gross_margin' => $grossMargin, 'gross_pct' => $grossPct,
+                    'ir_amount' => $irAmount, 'net_margin' => $netMargin, 'net_pct' => $netPct,
+                ];
+            })->sortByDesc('net_margin')->values();
+    }
+
+    private function getCollectionsData()
+    {
+        $now = Carbon::now();
+
+        return Invoice::with('client:id,raison_sociale')
+            ->whereIn('status', ['emise', 'partiellement_payee', 'en_retard'])
+            ->withSum('payments', 'amount')
+            ->latest('due_at')
+            ->get()
+            ->map(function ($inv) use ($now) {
+                $remaining = $inv->total_ttc - ($inv->payments_sum_amount ?? 0);
+                $daysOverdue = $inv->due_at ? $now->diffInDays($inv->due_at, false) : 0;
+                return [
+                    'invoice_number' => $inv->invoice_number,
+                    'client' => $inv->client->raison_sociale ?? '—',
+                    'total_ttc' => (float) $inv->total_ttc,
+                    'paid' => (float) ($inv->payments_sum_amount ?? 0),
+                    'remaining' => $remaining,
+                    'due_at' => $inv->due_at?->format('Y-m-d'),
+                    'days_overdue' => max(0, -$daysOverdue),
+                    'needs_reminder' => $daysOverdue < -30,
+                ];
+            });
     }
 
     private function periodStats(Carbon $start, Carbon $end): array
