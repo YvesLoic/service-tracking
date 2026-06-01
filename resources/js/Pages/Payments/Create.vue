@@ -41,7 +41,7 @@ function submit() { form.post(route('payments.store')); }
     <AuthenticatedLayout>
         <template #header><h1 class="text-xl font-semibold text-gray-900">Enregistrer un paiement</h1></template>
 
-        <div class="mx-auto max-w-2xl rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
+        <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
             <form @submit.prevent="submit" class="space-y-6">
                 <!-- Invoice -->
                 <div>

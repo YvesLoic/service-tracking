@@ -29,7 +29,7 @@ function submit() {
         <template #header>
             <h1 class="text-xl font-semibold text-gray-900">Modifier — {{ product.name }}</h1>
         </template>
-        <div class="mx-auto max-w-3xl rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
+        <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
             <ProductForm :form="form" :categories="categories" submit-label="Mettre à jour" @submit="submit" />
         </div>
     </AuthenticatedLayout>

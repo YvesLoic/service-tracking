@@ -30,6 +30,14 @@ const icons = {
     503: 'M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l5.653-4.655m5.724-3.724a2.548 2.548 0 013.586 3.586L12.44 18.1',
 };
 
+function goBack() {
+    if (window.history.length > 1) {
+        window.history.back();
+    } else {
+        window.location.href = route('dashboard');
+    }
+}
+
 const title = computed(() => titles[props.status] || 'Erreur');
 const description = computed(() => descriptions[props.status] || 'Une erreur est survenue.');
 const icon = computed(() => icons[props.status] || icons[500]);
@@ -54,7 +62,7 @@ const icon = computed(() => icons[props.status] || icons[500]);
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" /></svg>
                         Tableau de bord
                     </Link>
-                    <button @click="window.history.back()" class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 transition-colors">
+                    <button @click="goBack" class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 transition-colors">
                         Retour
                     </button>
                 </div>

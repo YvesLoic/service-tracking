@@ -30,7 +30,7 @@ function submit() {
             <h1 class="text-xl font-semibold text-gray-900">Nouveau client</h1>
         </template>
 
-        <div class="mx-auto max-w-3xl rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
+        <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
             <ClientForm :form="form" :client-types="clientTypes" submit-label="Créer le client" @submit="submit" />
         </div>
     </AuthenticatedLayout>

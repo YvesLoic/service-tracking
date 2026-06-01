@@ -27,7 +27,7 @@ function submit() {
         <template #header>
             <h1 class="text-xl font-semibold text-gray-900">Modifier — {{ purchaseOrder.reference }}</h1>
         </template>
-        <div class="mx-auto max-w-4xl rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
+        <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
             <PurchaseOrderForm :form="form" :clients="clients" :products="products" submit-label="Mettre à jour" @submit="submit" />
         </div>
     </AuthenticatedLayout>
