@@ -14,8 +14,8 @@ return new class extends Migration
             $table->string('type')->default('standard');
             $table->string('adresse')->nullable();
             $table->string('ville')->nullable();
-            $table->string('email')->nullable();
-            $table->string('telephone')->nullable();
+            $table->string('email')->nullable()->unique();
+            $table->string('telephone')->nullable()->unique();
             $table->string('contact_name')->nullable();
             $table->text('notes')->nullable();
             $table->timestamps();
