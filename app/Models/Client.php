@@ -21,6 +21,11 @@ class Client extends Model
         'type' => ClientType::class,
     ];
 
+    public function setTelephoneAttribute(?string $value): void
+    {
+        $this->attributes['telephone'] = $value ? preg_replace('/[^+\d]/', '', $value) : null;
+    }
+
     public function purchaseOrders(): HasMany
     {
         return $this->hasMany(PurchaseOrder::class);
