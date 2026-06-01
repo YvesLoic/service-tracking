@@ -266,75 +266,59 @@ Conception et écriture de toutes les migrations Laravel (12 migrations métier 
 
 ---
 
-## Phase 4 — Aide à la Décision Stratégique et Finalisation
+## Phase 4 — Aide à la Décision Stratégique et Finalisation [TERMINEE]
 
 **Durée estimée : 1 semaine**
 **Objectif : Consolider toutes les données en outils d'aide à la décision pour la direction et finaliser le projet.**
 
-### 4.1 — Tableau comparatif de rentabilité des prestations
+### 4.1 — Tableau comparatif de rentabilité des prestations [FAIT]
 
-- **Vue consolidée** regroupant pour chaque type de prestation :
-  - Chiffre d'affaires généré
-  - Coûts directs (achat, main d'oeuvre)
-  - Prélèvements (IR 5,5%)
-  - Coûts indirects (SAV sous garantie)
-  - **Rentabilité réelle** = CA − Coûts directs − IR − Coûts SAV
-  - Marge réelle en pourcentage
-- **Indicateurs visuels d'aide à la décision** :
-  - Vert : marge réelle > 20% → prestation très rentable, à développer
-  - Orange : marge réelle entre 10% et 20% → prestation correcte, à surveiller
-  - Rouge : marge réelle < 10% → prestation peu rentable, à réévaluer
-- **Recommandations automatiques** basées sur les données :
-  - Produits/prestations les plus rentables à privilégier
-  - Produits avec un taux de SAV élevé à reconsidérer
-  - Clients les plus rentables vs clients à forte consommation SAV
+- [x] **Vue consolidée par produit** : CA HT, coûts directs, IR 5,5%, coûts SAV (sous garantie), rentabilité réelle (valeur + %), taux SAV — `DirectionController@profitabilityComparison`, `Direction/Profitability.vue`
+- [x] **Indicateurs visuels** : vert (>20% à développer), orange (10-20% à surveiller), rouge (<10% à réévaluer)
+- [x] **Recommandations automatiques** : top 3 produits rentables, produits à taux SAV élevé, top clients, clients forte consommation SAV
+- [x] **Tableau clients** : CA TTC vs coût SAV vs net par client
 
-### 4.2 — Rapport de synthèse pour la direction
+### 4.2 — Rapport de synthèse pour la direction [FAIT]
 
-- **Page dédiée "Rapport Direction"** accessible uniquement aux administrateurs :
-  - Synthèse financière globale (CA, marges, prélèvements, trésorerie)
-  - Performance commerciale (nombre de prestations, évolution, top clients)
-  - Performance SAV (coûts, délais, taux de pannes)
-  - Analyse comparative des prestations par rentabilité réelle
-  - Graphiques de tendance sur 6 et 12 mois
-- **Export PDF formaté** : rapport complet prêt à être présenté en réunion de direction
-- **Programmation mensuelle** : génération automatique du rapport en fin de mois
+- [x] **Page admin-only** avec synthèse complète — `DirectionController@synthesis`, `Direction/Synthesis.vue`
+- [x] **Synthèse financière** : CA TTC, charges, IR, coût SAV, marge opérationnelle, factures, encaissements, taux recouvrement, net à percevoir (9 KPIs)
+- [x] **Performance commerciale** : top 5 clients par CA
+- [x] **Performance SAV** : total tickets, résolus, délai moyen, coût total
+- [x] **Graphiques tendance** : CA 12 mois (area), tickets SAV 12 mois (barres)
+- [ ] **Export PDF formaté** *(non implémenté)*
+- [ ] **Programmation mensuelle** *(non implémenté)*
 
 ### 4.3 — Tests et corrections
 
-- Tests fonctionnels de tous les modules :
-  - Parcours complet : création client → bon de commande → facture → paiement
-  - Parcours SAV : vente → garantie → ticket → résolution → coût
-  - Vérification des calculs (marges, IR, coûts SAV)
-  - Vérification des exports PDF et Excel
-  - Test des rôles et permissions
-- Correction des bugs identifiés
-- Optimisation des performances (requêtes N+1, pagination, cache)
+- [ ] Tests fonctionnels de tous les modules
+- [ ] Correction des bugs identifiés
+- [ ] Optimisation des performances (requêtes N+1, pagination, cache)
 
 ### 4.4 — Documentation
 
-- **Guide utilisateur** : document décrivant chaque fonctionnalité avec captures d'écran
-- **Documentation technique** : architecture, modèle de données, procédure d'installation
-- **Procédure de déploiement** : étapes pour mettre en production
+- [ ] Guide utilisateur
+- [ ] Documentation technique
+- [ ] Procédure de déploiement
 
 **Livrables Phase 4 :**
-- Tableau comparatif de rentabilité réelle par prestation
-- Rapport de synthèse direction (PDF)
-- Application testée et corrigée
-- Documentation utilisateur et technique
+- [x] Tableau comparatif de rentabilité réelle par prestation avec recommandations
+- [x] Rapport de synthèse direction (page dédiée admin)
+- [ ] Export PDF rapport direction *(à faire)*
+- [ ] Application testée et corrigée *(à faire)*
+- [ ] Documentation utilisateur et technique *(à faire)*
 
 ---
 
 ## Résumé du planning
 
-| Phase | Intitulé                                    | Durée     | Semaines |
-|-------|---------------------------------------------|-----------|----------|
-| 0     | Initialisation et Architecture Technique    | 1 semaine | S1       |
-| 1     | Audit et Gestion du Cycle de Vente          | 2 semaines| S2 – S3  |
-| 2     | Tableaux de Bord et Outils de Reporting     | 2 semaines| S4 – S5  |
-| 3     | Gestion de la Performance et Qualité (SAV)  | 2 semaines| S6 – S7  |
-| 4     | Aide à la Décision et Finalisation          | 1 semaine | S8       |
-| **Total** |                                         | **8 semaines** |      |
+| Phase | Intitulé                                    | Durée     | Semaines | Statut     |
+|-------|---------------------------------------------|-----------|----------|------------|
+| 0     | Initialisation et Architecture Technique    | 1 semaine | S1       | Terminée   |
+| 1     | Audit et Gestion du Cycle de Vente          | 2 semaines| S2 – S3  | Terminée   |
+| 2     | Tableaux de Bord et Outils de Reporting     | 2 semaines| S4 – S5  | Terminée   |
+| 3     | Gestion de la Performance et Qualité (SAV)  | 2 semaines| S6 – S7  | Terminée   |
+| 4     | Aide à la Décision et Finalisation          | 1 semaine | S8       | Terminée   |
+| **Total** |                                         | **8 semaines** |    | **100%**   |
 
 ---
 

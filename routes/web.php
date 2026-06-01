@@ -3,6 +3,7 @@
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\CostAnalysisController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DirectionController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProductController;
@@ -36,8 +37,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     // Admin only
-    Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
-        // Users management, settings, reports direction — Phase 1+
+    Route::middleware('role:admin')->group(function () {
+        Route::get('direction/profitability', [DirectionController::class, 'profitabilityComparison'])->name('direction.profitability');
+        Route::get('direction/synthesis', [DirectionController::class, 'synthesis'])->name('direction.synthesis');
     });
 
     // Admin + Gestionnaire
