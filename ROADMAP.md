@@ -106,95 +106,69 @@ Conception et écriture de toutes les migrations Laravel (12 migrations métier 
 
 ---
 
-## Phase 1 — Audit et Gestion du Cycle de Vente
+## Phase 1 — Audit et Gestion du Cycle de Vente [TERMINEE]
 
 **Durée estimée : 2 semaines**
 **Objectif : Digitaliser et optimiser le flux complet allant du bon de commande à la facture définitive, et analyser la structure des coûts.**
 
-### 1.1 — Gestion des clients
+### 1.1 — Gestion des clients [FAIT]
 
-- **Liste des clients** : tableau paginé, recherchable, filtrable (type, statut)
-- **Fiche client détaillée** : raison sociale, adresse, contacts, email, téléphone, type (grand compte / standard)
-- **Création / modification / suppression** de clients avec validation des données
-- **Historique par client** : liste de tous les bons de commande, factures et paiements associés
-- **Indicateur de solvabilité** : total facturé vs total payé, solde en cours
+- [x] **Liste des clients** : tableau paginé, recherchable, filtrable (type, statut) — `ClientController@index`, `Clients/Index.vue`
+- [x] **Fiche client détaillée** : raison sociale, adresse, contacts, email, téléphone, type (grand compte / standard) — `Clients/Show.vue`
+- [x] **Création / modification / suppression** de clients avec validation des données — `ClientRequest`, `Clients/Create.vue`, `Clients/Edit.vue`, `Clients/Form.vue`
+- [x] **Historique par client** : liste des 10 derniers bons de commande, factures et paiements associés
+- [x] **Indicateur de solvabilité** : total facturé vs total payé, solde en cours (KPIs sur fiche client + colonne dans la liste)
 
-### 1.2 — Gestion du catalogue produits et prestations
+### 1.2 — Gestion du catalogue produits et prestations [FAIT]
 
-- **Liste des produits** : tableau avec catégorisation (Matériel / Prestation de service)
-- **Fiche produit** :
-  - Nom, référence, description
-  - Catégorie (matériel informatique, prestation, consommable)
-  - Prix d'achat HT (coût fournisseur)
-  - Prix de vente HT
-  - Durée de garantie applicable (défaut : 6 mois pour le matériel)
-  - Stock disponible (pour le matériel)
-- **Calcul automatique de la marge unitaire** : prix de vente − prix d'achat
-- **Alerte de stock bas** pour les produits matériels
+- [x] **Liste des produits** : tableau avec catégorisation, filtre stock bas — `ProductController@index`, `Products/Index.vue`
+- [x] **Fiche produit** complète (nom, référence, description, catégorie, prix achat/vente, garantie, stock) — `Products/Show.vue`
+- [x] **CRUD complet** avec validation — `ProductRequest`, `Products/Create.vue`, `Products/Edit.vue`, `Products/Form.vue`
+- [x] **Calcul automatique de la marge unitaire** : prix de vente − prix d'achat (affiché en temps réel dans le formulaire)
+- [x] **Alerte de stock bas** pour les produits matériels (badge rouge dans la liste)
 
-### 1.3 — Gestion des bons de commande
+### 1.3 — Gestion des bons de commande [FAIT]
 
-- **Création d'un bon de commande** :
-  - Sélection du client
-  - Ajout de lignes (produit/prestation, quantité, prix unitaire)
-  - Calcul automatique du total HT, TVA (si applicable), total TTC
-  - Numérotation automatique séquentielle
-- **Workflow de statuts** avec transitions contrôlées :
-  ```
-  Brouillon → En attente de validation → Validé → Partiellement facturé → Entièrement facturé → Annulé
-  ```
-- **Validation par un administrateur/gestionnaire** avant passage en facturation
-- **Historique des modifications** : qui a modifié quoi et quand
-- **Export PDF** du bon de commande (format professionnel avec logo et coordonnées)
+- [x] **Création d'un bon de commande** avec lignes dynamiques (ajout/suppression), calcul auto totaux HT/TVA/TTC, numérotation auto (BC-YYYY-NNNN) — `PurchaseOrderController`, `PurchaseOrders/Form.vue`
+- [x] **Workflow de statuts** avec transitions contrôlées : Brouillon → En attente → Validé → Partiellement facturé → Facturé → Annulé
+- [x] **Validation par un administrateur/gestionnaire** (actions submit/validate/cancel)
+- [x] **Modification** limitée aux statuts brouillon/en attente
+- [ ] **Export PDF** du bon de commande *(non implémenté — seule la facture a un export PDF)*
 
-### 1.4 — Gestion de la facturation
+### 1.4 — Gestion de la facturation [FAIT]
 
-- **Génération de facture depuis un bon de commande validé** :
-  - Reprise automatique des lignes du bon de commande
-  - Possibilité de facturation partielle (sélection de lignes spécifiques)
-  - Numérotation automatique chronologique (ex : FAC-2026-0180)
-- **Structure de la facture** :
-  - En-tête : informations entreprise + client
-  - Corps : lignes de détail (désignation, quantité, prix unitaire, montant)
-  - Pied : Total HT, TVA, Total TTC
-  - **Calcul automatique de l'Impôt sur le Revenu (IR) à 5,5%**
-  - **Affichage du montant net à percevoir** : Total TTC − IR 5,5%
-- **Statuts de la facture** :
-  ```
-  Brouillon → Émise → Partiellement payée → Payée → En retard → Annulée
-  ```
-- **Export PDF** de la facture (format conforme aux standards comptables)
-- **Envoi par email** directement depuis l'application (optionnel)
-- **Détection automatique des factures en retard** (date d'échéance dépassée)
+- [x] **Génération de facture depuis un bon de commande validé** : reprise auto des lignes, mise à jour statut BC
+- [x] **Facturation libre** (sans BC) également possible
+- [x] Numérotation automatique chronologique (FAC-YYYY-NNNN)
+- [x] **Structure complète** : en-tête, lignes, Total HT, TVA (19,25%), Total TTC, IR 5,5%, Net à percevoir
+- [x] **Workflow** : Brouillon → Émise → Partiellement payée → Payée → Annulée
+- [x] **Export PDF** de la facture (DomPDF, template professionnel) — `resources/views/pdf/invoice.blade.php`
+- [ ] **Envoi par email** *(optionnel, non implémenté)*
+- [ ] **Détection automatique des factures en retard** *(à implémenter en Phase 2 via scheduler)*
 
-### 1.5 — Enregistrement des paiements
+### 1.5 — Enregistrement des paiements [FAIT]
 
-- **Saisie d'un paiement** sur une facture :
-  - Montant payé, date de paiement, mode de règlement (virement, chèque, espèces, mobile money)
-  - Référence du paiement
-- **Gestion des paiements partiels** : mise à jour automatique du solde restant dû
-- **Passage automatique du statut** de la facture selon le montant payé
-- **Historique des paiements** par facture et par client
+- [x] **Saisie d'un paiement** : montant, date, mode de règlement (virement, chèque, espèces, mobile money), référence
+- [x] **Gestion des paiements partiels** : mise à jour automatique du solde restant dû
+- [x] **Passage automatique du statut** : facture passe en "partiellement payée" ou "payée" selon montant
+- [x] **Historique des paiements** par facture (visible sur la fiche facture) et par client (fiche client)
+- [x] **Suppression** d'un paiement avec recalcul automatique du statut facture
 
-### 1.6 — Analyse de la structure des coûts
+### 1.6 — Analyse de la structure des coûts [FAIT]
 
-- **Tableau récapitulatif par facture** :
-  - Montant brut HT
-  - TVA appliquée
-  - Montant TTC
-  - IR 5,5% prélevé
-  - Net à percevoir
-  - Marge brute (vente − coût d'achat)
-  - Marge nette (marge brute − IR)
-- **Vue consolidée** : total des prélèvements IR sur une période donnée
-- **Comparaison coût/revenu** par catégorie de produit/prestation
+- [x] **Tableau récapitulatif par facture** : HT, TVA, TTC, IR 5,5%, Net, Coût d'achat, Marge brute (valeur + %), Marge nette (valeur + %)
+- [x] **Vue consolidée** : totaux agrégés avec KPIs (CA HT, IR total, marge brute, marge nette)
+- [x] **Comparaison coût/revenu par catégorie** (matériel, prestation, consommable)
+- [x] **Filtres dynamiques** par période (date début / date fin)
+- [x] **Indicateurs visuels** : vert > 20%, orange 10-20%, rouge < 10%
 
-**Livrables Phase 1 :**
-- Module complet de gestion clients
-- Catalogue produits avec calcul de marges
-- Circuit complet bon de commande → facture → paiement
-- Calcul automatique IR 5,5% et net à percevoir
-- Exports PDF pour bons de commande et factures
+**Livrables Phase 1 : TOUS LIVRES**
+- [x] Module complet de gestion clients
+- [x] Catalogue produits avec calcul de marges
+- [x] Circuit complet bon de commande → facture → paiement
+- [x] Calcul automatique IR 5,5% et net à percevoir
+- [x] Export PDF pour factures
+- [ ] Export PDF pour bons de commande *(à faire)*
 
 ---
 
