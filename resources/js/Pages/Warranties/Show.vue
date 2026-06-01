@@ -25,7 +25,7 @@ function fmtDate(d) { return d ? new Date(d).toLocaleDateString('fr-FR') : '—'
             </div>
         </template>
 
-        <div class="mx-auto max-w-4xl space-y-6">
+        <div class="space-y-6">
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-4">
                 <StatCard title="Jours restants" :value="w.days_remaining > 0 ? `${w.days_remaining}j` : 'Expirée'" :color="w.days_remaining > 15 ? 'green' : w.days_remaining > 0 ? 'yellow' : 'red'" />
                 <StatCard title="Progression" :value="`${w.progress}%`" :color="w.progress >= 90 ? 'red' : 'blue'" />

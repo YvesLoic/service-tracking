@@ -43,7 +43,7 @@ function cancelInvoice() { router.post(route('invoices.cancel', inv.id), {}, { o
             </div>
         </template>
 
-        <div class="mx-auto max-w-4xl space-y-6">
+        <div class="space-y-6">
             <!-- Info cards -->
             <div class="grid grid-cols-1 gap-6 sm:grid-cols-3">
                 <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200">

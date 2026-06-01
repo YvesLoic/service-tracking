@@ -26,7 +26,7 @@ function formatCurrency(value) {
             </div>
         </template>
 
-        <div class="mx-auto max-w-3xl space-y-6">
+        <div class="space-y-6">
             <!-- Info card -->
             <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
                 <div class="flex items-center gap-3 mb-6">

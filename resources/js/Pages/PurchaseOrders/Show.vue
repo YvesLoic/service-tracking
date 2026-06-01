@@ -69,7 +69,7 @@ function cancelPO() { router.post(route('purchase-orders.cancel', po.id), {}, { 
             </div>
         </template>
 
-        <div class="mx-auto max-w-4xl space-y-6">
+        <div class="space-y-6">
             <!-- Info -->
             <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
