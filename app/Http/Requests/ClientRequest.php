@@ -28,6 +28,7 @@ class ClientRequest extends FormRequest
             ],
             'telephone' => [
                 'nullable', 'string', 'max:30',
+                'regex:/^\+\d{7,15}$/',
                 Rule::unique('clients', 'telephone')->ignore($clientId),
             ],
             'contact_name' => ['nullable', 'string', 'max:255'],
@@ -41,6 +42,7 @@ class ClientRequest extends FormRequest
             'raison_sociale.required' => 'La raison sociale est obligatoire.',
             'type.required' => 'Le type de client est obligatoire.',
             'email.unique' => 'Cet email est déjà utilisé par un autre client.',
+            'telephone.regex' => 'Le téléphone doit être au format international (ex: +237698586208).',
             'telephone.unique' => 'Ce numéro de téléphone est déjà utilisé par un autre client.',
         ];
     }
