@@ -14,11 +14,11 @@ const navigation = computed(() => {
     const role = user.value?.role;
     const items = [
         { name: 'Tableau de bord', href: 'dashboard', icon: 'dashboard', roles: ['admin', 'gestionnaire', 'technicien'] },
-        { name: 'Clients', href: 'dashboard', icon: 'clients', roles: ['admin', 'gestionnaire'] },
-        { name: 'Produits', href: 'dashboard', icon: 'products', roles: ['admin', 'gestionnaire'] },
-        { name: 'Bons de commande', href: 'dashboard', icon: 'orders', roles: ['admin', 'gestionnaire'] },
-        { name: 'Factures', href: 'dashboard', icon: 'invoices', roles: ['admin', 'gestionnaire'] },
-        { name: 'Paiements', href: 'dashboard', icon: 'payments', roles: ['admin', 'gestionnaire'] },
+        { name: 'Clients', href: 'clients.index', icon: 'clients', roles: ['admin', 'gestionnaire'] },
+        { name: 'Produits', href: 'products.index', icon: 'products', roles: ['admin', 'gestionnaire'] },
+        { name: 'Bons de commande', href: 'purchase-orders.index', icon: 'orders', roles: ['admin', 'gestionnaire'] },
+        { name: 'Factures', href: 'invoices.index', icon: 'invoices', roles: ['admin', 'gestionnaire'] },
+        { name: 'Paiements', href: 'payments.index', icon: 'payments', roles: ['admin', 'gestionnaire'] },
         { name: 'Tickets SAV', href: 'dashboard', icon: 'tickets', roles: ['admin', 'gestionnaire', 'technicien'] },
         { name: 'Garanties', href: 'dashboard', icon: 'warranties', roles: ['admin', 'gestionnaire', 'technicien'] },
         { name: 'Rapports', href: 'dashboard', icon: 'reports', roles: ['admin'] },
@@ -66,7 +66,7 @@ const icons = {
                     :key="item.name"
                     :href="route(item.href)"
                     :class="[
-                        route().current(item.href)
+                        route().current(item.href) || route().current(item.href.replace('.index', '.*'))
                             ? 'bg-gray-800 text-white'
                             : 'text-gray-300 hover:bg-gray-800 hover:text-white',
                         'group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',

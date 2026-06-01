@@ -1,6 +1,12 @@
 <?php
 
+use App\Http\Controllers\ClientController;
+use App\Http\Controllers\CostAnalysisController;
+use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PurchaseOrderController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -32,7 +38,21 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     // Admin + Gestionnaire
     Route::middleware('role:admin,gestionnaire')->group(function () {
-        // Clients, products, purchase orders, invoices, payments — Phase 1+
+        Route::resource('clients', ClientController::class);
+        Route::resource('products', ProductController::class);
+        Route::resource('purchase-orders', PurchaseOrderController::class);
+        Route::post('purchase-orders/{purchase_order}/submit', [PurchaseOrderController::class, 'submit'])->name('purchase-orders.submit');
+        Route::post('purchase-orders/{purchase_order}/validate', [PurchaseOrderController::class, 'validate'])->name('purchase-orders.validate');
+        Route::post('purchase-orders/{purchase_order}/cancel', [PurchaseOrderController::class, 'cancel'])->name('purchase-orders.cancel');
+
+        Route::resource('invoices', InvoiceController::class)->only(['index', 'create', 'store', 'show', 'destroy']);
+        Route::post('invoices/{invoice}/emit', [InvoiceController::class, 'emit'])->name('invoices.emit');
+        Route::post('invoices/{invoice}/cancel', [InvoiceController::class, 'cancel'])->name('invoices.cancel');
+        Route::get('invoices/{invoice}/pdf', [InvoiceController::class, 'pdf'])->name('invoices.pdf');
+
+        Route::resource('payments', PaymentController::class)->only(['index', 'create', 'store', 'destroy']);
+
+        Route::get('cost-analysis', [CostAnalysisController::class, 'index'])->name('cost-analysis.index');
     });
 
     // Technicien (+ admin/gestionnaire)
