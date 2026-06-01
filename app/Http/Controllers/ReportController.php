@@ -207,7 +207,7 @@ class ReportController extends Controller
             ->whereNotNull('invoices.issued_at')
             ->select(
                 'clients.id', 'clients.raison_sociale',
-                DB::raw('AVG(DATEDIFF(payments.payment_date, invoices.issued_at)) as avg_delay'),
+                DB::raw('AVG(julianday(payments.payment_date) - julianday(invoices.issued_at)) as avg_delay'),
                 DB::raw('COUNT(payments.id) as payment_count'),
             )
             ->groupBy('clients.id', 'clients.raison_sociale')

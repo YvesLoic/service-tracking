@@ -138,7 +138,7 @@ class DirectionController extends Controller
         $savTotal = SavTicket::count();
         $savResolved = SavTicket::whereIn('status', ['resolu', 'cloture'])->count();
         $avgResolution = round(SavTicket::whereNotNull('resolved_at')
-            ->select(DB::raw('AVG(TIMESTAMPDIFF(HOUR, opened_at, resolved_at)) as h'))
+            ->select(DB::raw('AVG((julianday(resolved_at) - julianday(opened_at)) * 24) as h'))
             ->value('h') ?? 0, 1);
 
         // Top 5 clients

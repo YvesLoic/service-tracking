@@ -23,7 +23,7 @@ class SavReportController extends Controller
         $inProgressCount = SavTicket::whereIn('status', ['assigne', 'diagnostic', 'reparation'])->count();
 
         $avgResolution = SavTicket::whereNotNull('resolved_at')
-            ->select(DB::raw('AVG(TIMESTAMPDIFF(HOUR, opened_at, resolved_at)) as avg_hours'))
+            ->select(DB::raw('AVG((julianday(resolved_at) - julianday(opened_at)) * 24) as avg_hours'))
             ->value('avg_hours');
 
         $costThisMonth = SavTicket::whereDate('resolved_at', '>=', $startOfMonth)->sum('total_cost');
@@ -75,7 +75,7 @@ class SavReportController extends Controller
 
         // Avg delay by fault type
         $delayByFault = SavTicket::whereNotNull('resolved_at')
-            ->select('fault_type', DB::raw('AVG(TIMESTAMPDIFF(HOUR, opened_at, resolved_at)) as avg_hours'))
+            ->select('fault_type', DB::raw('AVG((julianday(resolved_at) - julianday(opened_at)) * 24) as avg_hours'))
             ->groupBy('fault_type')
             ->get();
 
@@ -85,7 +85,7 @@ class SavReportController extends Controller
             ->whereNotNull('sav_tickets.resolved_at')
             ->select(
                 'users.id', 'users.name',
-                DB::raw('AVG(TIMESTAMPDIFF(HOUR, sav_tickets.opened_at, sav_tickets.resolved_at)) as avg_hours'),
+                DB::raw('AVG((julianday(sav_tickets.resolved_at) - julianday(sav_tickets.opened_at)) * 24) as avg_hours'),
                 DB::raw('COUNT(sav_tickets.id) as ticket_count'),
             )
             ->groupBy('users.id', 'users.name')
