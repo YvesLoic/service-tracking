@@ -56,7 +56,7 @@ const icons = {
         <!-- Sidebar -->
         <aside
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-            class="fixed inset-y-0 left-0 z-50 w-64 transform bg-gray-900 transition-transform duration-300 ease-in-out lg:translate-x-0"
+            class="fixed inset-y-0 left-0 z-50 w-64 flex flex-col transform bg-gray-900 transition-transform duration-300 ease-in-out lg:translate-x-0"
         >
             <!-- Logo -->
             <div class="flex h-16 items-center gap-3 px-6 border-b border-gray-800">
@@ -64,8 +64,8 @@ const icons = {
                 <span class="text-lg font-bold text-white">ServiceTrack</span>
             </div>
 
-            <!-- Navigation -->
-            <nav class="mt-4 space-y-1 px-3">
+            <!-- Navigation (scrollable) -->
+            <nav class="flex-1 overflow-y-auto mt-4 space-y-1 px-3 pb-4">
                 <Link
                     v-for="item in navigation"
                     :key="item.name"
@@ -84,8 +84,8 @@ const icons = {
                 </Link>
             </nav>
 
-            <!-- User info bottom -->
-            <div class="absolute bottom-0 left-0 right-0 border-t border-gray-800 p-4">
+            <!-- User info bottom (sticky) -->
+            <div class="shrink-0 border-t border-gray-800 p-4">
                 <div class="flex items-center gap-3">
                     <div class="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-600 text-sm font-semibold text-white">
                         {{ user?.name?.charAt(0).toUpperCase() }}
