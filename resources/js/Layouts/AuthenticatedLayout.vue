@@ -27,6 +27,7 @@ const navigation = computed(() => {
         { name: 'Encaissements', href: 'reports.collections', icon: 'payments', roles: ['admin', 'gestionnaire'] },
         { name: 'Synthèse Direction', href: 'direction.synthesis', icon: 'reports', roles: ['admin'] },
         { name: 'Rentabilité réelle', href: 'direction.profitability', icon: 'reports', roles: ['admin'] },
+        { name: 'Configuration SLA', href: 'admin.sla.index', icon: 'warranties', roles: ['admin'] },
     ];
     return items.filter(item => item.roles.includes(role));
 });

@@ -4,6 +4,7 @@ use App\Http\Controllers\ClientController;
 use App\Http\Controllers\CostAnalysisController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DirectionController;
+use App\Http\Controllers\SlaConfigController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProductController;
@@ -39,6 +40,11 @@ Route::middleware(['auth', 'active'])->group(function () {
     // Admin only
     Route::middleware('role:admin')->group(function () {
         Route::get('direction/profitability', [DirectionController::class, 'profitabilityComparison'])->name('direction.profitability');
+
+        Route::get('admin/sla', [SlaConfigController::class, 'index'])->name('admin.sla.index');
+        Route::post('admin/sla', [SlaConfigController::class, 'store'])->name('admin.sla.store');
+        Route::put('admin/sla/{slaConfig}', [SlaConfigController::class, 'update'])->name('admin.sla.update');
+        Route::delete('admin/sla/{slaConfig}', [SlaConfigController::class, 'destroy'])->name('admin.sla.destroy');
         Route::get('direction/synthesis', [DirectionController::class, 'synthesis'])->name('direction.synthesis');
     });
 
