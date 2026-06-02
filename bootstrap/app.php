@@ -23,12 +23,20 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->respond(function (\Symfony\Component\HttpFoundation\Response $response, \Throwable $exception, \Illuminate\Http\Request $request) {
-            if (in_array($response->getStatusCode(), [403, 404, 500, 503]) && !app()->environment(['local']) || $response->getStatusCode() === 403) {
-                return \Inertia\Inertia::render('Error', ['status' => $response->getStatusCode()])
-                    ->toResponse($request)
-                    ->setStatusCode($response->getStatusCode());
+            $status = $response->getStatusCode();
+
+            if (!in_array($status, [403, 404, 419, 500, 503])) {
+                return $response;
             }
 
-            return $response;
+            // Always render Inertia error page for Inertia requests
+            // For non-Inertia requests in local, let Laravel show debug page (except 403/404)
+            if (!$request->header('X-Inertia') && app()->environment('local') && $status >= 500) {
+                return $response;
+            }
+
+            return \Inertia\Inertia::render('Error', ['status' => $status])
+                ->toResponse($request)
+                ->setStatusCode($status);
         });
     })->create();
