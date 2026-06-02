@@ -52,7 +52,7 @@ watch([search, roleFilter], () => {
                 <Link :href="route('admin.users.create')"><PrimaryButton>Nouvel utilisateur</PrimaryButton></Link>
             </div>
 
-            <DataTable :columns="columns" :rows="users.data">
+            <DataTable :columns="columns" :rows="users.data" @row-click="row => router.visit(route('admin.users.edit', row.id))">
                 <template #cell-name="{ row }">
                     <div class="flex items-center gap-3">
                         <div class="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700">{{ row.name?.charAt(0).toUpperCase() }}</div>
