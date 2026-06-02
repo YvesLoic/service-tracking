@@ -68,7 +68,9 @@ class DashboardController extends Controller
 
         $ticketsSavOuverts = SavTicket::whereNotIn('status', [
             TicketStatus::Resolu, TicketStatus::NonReparable, TicketStatus::Cloture,
-        ])->count();
+        ])->whereDate('opened_at', '>=', $periodStart)
+          ->whereDate('opened_at', '<=', $periodEnd)
+          ->count();
 
         // Graphique CA mensuel sur la période
         $caMonthly = Trend::model(Invoice::class)
