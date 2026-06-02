@@ -149,16 +149,16 @@ class SavReportController extends Controller
                 'slaRate' => $slaRate,
             ],
             'faultByProduct' => $faultByProduct,
-            'faultDistribution' => $faultDistribution->map(fn ($r) => [
-                'type' => $faultLabels[$r->fault_type] ?? $r->fault_type,
-                'count' => $r->count,
-            ]),
+            'faultDistribution' => $faultDistribution->map(function ($r) use ($faultLabels) {
+                $key = $r->fault_type instanceof \App\Enums\FaultType ? $r->fault_type->value : $r->fault_type;
+                return ['type' => $faultLabels[$key] ?? $key, 'count' => $r->count];
+            }),
             'costByProduct' => $costByProduct,
             'costByClient' => $costByClient,
-            'delayByFault' => $delayByFault->map(fn ($r) => [
-                'type' => $faultLabels[$r->fault_type] ?? $r->fault_type,
-                'avg_hours' => round($r->avg_hours, 1),
-            ]),
+            'delayByFault' => $delayByFault->map(function ($r) use ($faultLabels) {
+                $key = $r->fault_type instanceof \App\Enums\FaultType ? $r->fault_type->value : $r->fault_type;
+                return ['type' => $faultLabels[$key] ?? $key, 'avg_hours' => round($r->avg_hours, 1)];
+            }),
             'delayByTech' => $delayByTech,
             'ticketTrend' => $ticketTrend->map(fn (TrendValue $v) => ['date' => $v->date, 'value' => (int) $v->aggregate]),
             'slaBreachCount' => $slaBreaches->count(),
