@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import StatusBadge from '@/Components/StatusBadge.vue';
@@ -10,7 +10,7 @@ import InputError from '@/Components/InputError.vue';
 import Modal from '@/Components/Modal.vue';
 
 const props = defineProps({ ticket: Object, sla: Object, technicians: Array });
-const t = props.ticket;
+const t = computed(() => props.ticket);
 
 const statusLabels = { ouvert: 'Ouvert', assigne: 'Assigné', diagnostic: 'En diagnostic', reparation: 'En réparation', resolu: 'Résolu', non_reparable: 'Non réparable', cloture: 'Clôturé' };
 const statusColors = { ouvert: 'blue', assigne: 'indigo', diagnostic: 'yellow', reparation: 'orange', resolu: 'green', non_reparable: 'red', cloture: 'gray' };
@@ -30,19 +30,19 @@ const transitions = {
     resolu: ['cloture'],
     non_reparable: ['cloture'],
 };
-const nextStatuses = transitions[t.status] || [];
+const nextStatuses = computed(() => transitions[t.value.status] || []);
 
 // Assign modal
 const showAssign = ref(false);
-const assignForm = useForm({ assigned_to: t.assigned_to || '' });
+const assignForm = useForm({ assigned_to: props.ticket.assigned_to || '' });
 function submitAssign() {
-    assignForm.post(route('sav-tickets.assign', t.id), { onSuccess: () => { showAssign.value = false; } });
+    assignForm.post(route('sav-tickets.assign', t.value.id), { onSuccess: () => { showAssign.value = false; } });
 }
 
 // Comment form
 const commentForm = useForm({ body: '' });
 function submitComment() {
-    commentForm.post(route('sav-tickets.comment', t.id), { onSuccess: () => { commentForm.body = ''; } });
+    commentForm.post(route('sav-tickets.comment', t.value.id), { onSuccess: () => { commentForm.body = ''; } });
 }
 
 // Status update modal
@@ -59,18 +59,18 @@ function openStatusModal(status) {
     showStatusModal.value = true;
 }
 function submitStatus() {
-    statusForm.post(route('sav-tickets.update-status', t.id), { onSuccess: () => { showStatusModal.value = false; } });
+    statusForm.post(route('sav-tickets.update-status', t.value.id), { onSuccess: () => { showStatusModal.value = false; } });
 }
 
-const isResolution = ['resolu', 'non_reparable'].includes(targetStatus.value);
-
 // SLA check
-const slaResponseBreached = props.sla && t.assigned_at && t.opened_at
-    ? (new Date(t.assigned_at) - new Date(t.opened_at)) / 3600000 > props.sla.response_time_hours
-    : false;
-const slaResolutionBreached = props.sla && t.resolved_at && t.opened_at
-    ? (new Date(t.resolved_at) - new Date(t.opened_at)) / 3600000 > props.sla.resolution_time_hours
-    : false;
+const slaResponseBreached = computed(() => {
+    if (!props.sla || !t.value.assigned_at || !t.value.opened_at) return false;
+    return (new Date(t.value.assigned_at) - new Date(t.value.opened_at)) / 3600000 > props.sla.response_time_hours;
+});
+const slaResolutionBreached = computed(() => {
+    if (!props.sla || !t.value.resolved_at || !t.value.opened_at) return false;
+    return (new Date(t.value.resolved_at) - new Date(t.value.opened_at)) / 3600000 > props.sla.resolution_time_hours;
+});
 </script>
 
 <template>
