@@ -5,6 +5,7 @@ use App\Http\Controllers\CostAnalysisController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DirectionController;
 use App\Http\Controllers\SlaConfigController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProductController;
@@ -40,6 +41,13 @@ Route::middleware(['auth', 'active'])->group(function () {
     // Admin only
     Route::middleware('role:admin')->group(function () {
         Route::get('direction/profitability', [DirectionController::class, 'profitabilityComparison'])->name('direction.profitability');
+
+        Route::get('admin/users', [UserController::class, 'index'])->name('admin.users.index');
+        Route::get('admin/users/create', [UserController::class, 'create'])->name('admin.users.create');
+        Route::post('admin/users', [UserController::class, 'store'])->name('admin.users.store');
+        Route::get('admin/users/{user}/edit', [UserController::class, 'edit'])->name('admin.users.edit');
+        Route::put('admin/users/{user}', [UserController::class, 'update'])->name('admin.users.update');
+        Route::post('admin/users/{user}/toggle-active', [UserController::class, 'toggleActive'])->name('admin.users.toggle-active');
 
         Route::get('admin/sla', [SlaConfigController::class, 'index'])->name('admin.sla.index');
         Route::post('admin/sla', [SlaConfigController::class, 'store'])->name('admin.sla.store');
