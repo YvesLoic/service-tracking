@@ -19,7 +19,7 @@ const priorityColors = { basse: 'gray', moyenne: 'blue', haute: 'orange', critiq
 const faultLabels = { choc: 'Choc physique', surtension: 'Surtension', defaut_fabrication: 'Défaut fabrication', usure: 'Usure', probleme_logiciel: 'Problème logiciel', autre: 'Autre' };
 
 function fmtDate(d) { return d ? new Date(d).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '—'; }
-function fmt(v) { return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'XAF', maximumFractionDigits: 0 }).format(v || 0); }
+function fmt(v) { return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 }).format(v || 0); }
 
 // Workflow transitions
 const transitions = {

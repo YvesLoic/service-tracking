@@ -44,7 +44,7 @@ function applyFilter() {
 watch([period, year, quarter, semester, month], applyFilter);
 
 function fmt(v) {
-    return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'XAF', maximumFractionDigits: 0 }).format(v || 0);
+    return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 }).format(v || 0);
 }
 function fmtDate(d) {
     return d ? new Date(d).toLocaleDateString('fr-FR') : '—';

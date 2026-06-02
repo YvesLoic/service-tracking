@@ -19,7 +19,7 @@ const confirmingCancel = ref(false);
 const canEmit = inv.status === 'brouillon';
 const canCancel = !['payee', 'annulee'].includes(inv.status);
 
-function fmt(v) { return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'XAF', maximumFractionDigits: 0 }).format(v || 0); }
+function fmt(v) { return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 }).format(v || 0); }
 function fmtDate(d) { return d ? new Date(d).toLocaleDateString('fr-FR') : '—'; }
 
 function emitInvoice() { router.post(route('invoices.emit', inv.id)); }
@@ -37,6 +37,7 @@ function cancelInvoice() { router.post(route('invoices.cancel', inv.id), {}, { o
                 </div>
                 <div class="flex gap-2">
                     <a :href="route('invoices.pdf', inv.id)"><SecondaryButton>Télécharger PDF</SecondaryButton></a>
+                    <SecondaryButton @click="router.post(route('invoices.send-email', inv.id))">Envoyer par email</SecondaryButton>
                     <PrimaryButton v-if="canEmit" @click="emitInvoice">Émettre</PrimaryButton>
                     <DangerButton v-if="canCancel" @click="confirmingCancel = true">Annuler</DangerButton>
                 </div>

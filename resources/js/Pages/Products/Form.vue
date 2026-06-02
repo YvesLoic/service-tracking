@@ -84,7 +84,7 @@ const showStock = computed(() => props.form.category !== 'prestation');
                 <p class="text-sm text-gray-600">
                     Marge unitaire :
                     <span class="font-semibold" :class="marginPercent >= 20 ? 'text-green-700' : marginPercent >= 10 ? 'text-yellow-700' : 'text-red-700'">
-                        {{ new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'XAF', maximumFractionDigits: 0 }).format(margin) }}
+                        {{ new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 }).format(margin) }}
                         ({{ marginPercent }}%)
                     </span>
                 </p>

@@ -4,7 +4,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 
 const props = defineProps({ products: Array, clients: Array, recommendations: Object, categoryLabels: Object });
 
-function fmt(v) { return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'XAF', maximumFractionDigits: 0 }).format(v || 0); }
+function fmt(v) { return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 }).format(v || 0); }
 function marginColor(pct) { return pct >= 20 ? 'text-green-700' : pct >= 10 ? 'text-yellow-700' : 'text-red-700'; }
 function marginBg(pct) { return pct >= 20 ? 'bg-green-50 border-green-200' : pct >= 10 ? 'bg-yellow-50 border-yellow-200' : 'bg-red-50 border-red-200'; }
 function decisionLabel(pct) { return pct >= 20 ? 'A développer' : pct >= 10 ? 'A surveiller' : 'A réévaluer'; }

@@ -77,8 +77,8 @@
                     @if($item->product)<br><small style="color: #999;">Réf: {{ $item->product->reference }}</small>@endif
                 </td>
                 <td style="text-align: center;">{{ $item->quantity }}</td>
-                <td style="text-align: right;">{{ number_format($item->unit_price, 0, ',', ' ') }} XAF</td>
-                <td style="text-align: right;">{{ number_format($item->total_price, 0, ',', ' ') }} XAF</td>
+                <td style="text-align: right;">{{ number_format($item->unit_price, 0, ',', ' ') }} EUR</td>
+                <td style="text-align: right;">{{ number_format($item->total_price, 0, ',', ' ') }} EUR</td>
             </tr>
             @endforeach
         </tbody>
@@ -88,23 +88,23 @@
         <table>
             <tr>
                 <td class="label">Total HT</td>
-                <td class="value">{{ number_format($invoice->total_ht, 0, ',', ' ') }} XAF</td>
+                <td class="value">{{ number_format($invoice->total_ht, 0, ',', ' ') }} EUR</td>
             </tr>
             <tr>
                 <td class="label">TVA (19,25%)</td>
-                <td class="value">{{ number_format($invoice->total_tva, 0, ',', ' ') }} XAF</td>
+                <td class="value">{{ number_format($invoice->total_tva, 0, ',', ' ') }} EUR</td>
             </tr>
             <tr class="grand-total">
                 <td class="label" style="padding-top: 8px;">Total TTC</td>
-                <td class="value" style="padding-top: 8px;">{{ number_format($invoice->total_ttc, 0, ',', ' ') }} XAF</td>
+                <td class="value" style="padding-top: 8px;">{{ number_format($invoice->total_ttc, 0, ',', ' ') }} EUR</td>
             </tr>
             <tr class="ir-row">
                 <td class="label">IR ({{ $invoice->ir_rate }}%)</td>
-                <td class="value">- {{ number_format($invoice->ir_amount, 0, ',', ' ') }} XAF</td>
+                <td class="value">- {{ number_format($invoice->ir_amount, 0, ',', ' ') }} EUR</td>
             </tr>
             <tr class="net-row">
                 <td class="label" style="padding: 8px 10px;"><strong>Net à percevoir</strong></td>
-                <td class="value" style="padding: 8px 10px;"><strong>{{ number_format($invoice->net_amount, 0, ',', ' ') }} XAF</strong></td>
+                <td class="value" style="padding: 8px 10px;"><strong>{{ number_format($invoice->net_amount, 0, ',', ' ') }} EUR</strong></td>
             </tr>
         </table>
     </div>

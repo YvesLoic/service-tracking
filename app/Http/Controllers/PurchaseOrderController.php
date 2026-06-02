@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Enums\PurchaseOrderStatus;
+use App\Mail\PurchaseOrderMail;
 use App\Models\Client;
 use App\Models\Product;
 use App\Models\PurchaseOrder;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
 
 class PurchaseOrderController extends Controller
@@ -238,5 +240,18 @@ class PurchaseOrderController extends Controller
         $pdf = Pdf::loadView('pdf.purchase-order', compact('purchaseOrder'));
 
         return $pdf->download("{$purchaseOrder->reference}.pdf");
+    }
+
+    public function sendEmail(PurchaseOrder $purchaseOrder)
+    {
+        $purchaseOrder->load('client');
+
+        if (!$purchaseOrder->client->email) {
+            return back()->with('error', 'Ce client n\'a pas d\'adresse email.');
+        }
+
+        Mail::to($purchaseOrder->client->email)->queue(new PurchaseOrderMail($purchaseOrder));
+
+        return back()->with('success', "Bon de commande envoyé par email à {$purchaseOrder->client->email}.");
     }
 }

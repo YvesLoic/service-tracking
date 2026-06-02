@@ -22,7 +22,7 @@ watch([dateFrom, dateTo], () => {
     }, 500);
 });
 
-function fmt(v) { return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'XAF', maximumFractionDigits: 0 }).format(v || 0); }
+function fmt(v) { return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 }).format(v || 0); }
 function fmtDate(d) { return d ? new Date(d).toLocaleDateString('fr-FR') : '—'; }
 function marginColor(pct) { return pct >= 20 ? 'text-green-700' : pct >= 10 ? 'text-yellow-700' : 'text-red-700'; }
 function marginBg(pct) { return pct >= 20 ? 'bg-green-50' : pct >= 10 ? 'bg-yellow-50' : 'bg-red-50'; }

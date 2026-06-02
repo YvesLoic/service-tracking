@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\InvoiceStatus;
 use App\Enums\PurchaseOrderStatus;
+use App\Mail\InvoiceMail;
 use App\Models\Client;
 use App\Models\Invoice;
 use App\Models\Product;
@@ -11,6 +12,7 @@ use App\Models\PurchaseOrder;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
 
 class InvoiceController extends Controller
@@ -207,5 +209,18 @@ class InvoiceController extends Controller
         $pdf = Pdf::loadView('pdf.invoice', compact('invoice'));
 
         return $pdf->download("{$invoice->invoice_number}.pdf");
+    }
+
+    public function sendEmail(Invoice $invoice)
+    {
+        $invoice->load('client');
+
+        if (!$invoice->client->email) {
+            return back()->with('error', 'Ce client n\'a pas d\'adresse email.');
+        }
+
+        Mail::to($invoice->client->email)->queue(new InvoiceMail($invoice));
+
+        return back()->with('success', "Facture envoyée par email à {$invoice->client->email}.");
     }
 }

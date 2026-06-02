@@ -43,7 +43,7 @@ const totalTtc = computed(() => totalHt.value + totalTva.value);
 const irAmount = computed(() => Math.round(totalTtc.value * 0.055 * 100) / 100);
 const netAmount = computed(() => totalTtc.value - irAmount.value);
 
-function fmt(v) { return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'XAF', maximumFractionDigits: 0 }).format(v || 0); }
+function fmt(v) { return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 }).format(v || 0); }
 
 function submit() { form.post(route('invoices.store')); }
 </script>

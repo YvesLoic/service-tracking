@@ -15,7 +15,7 @@ watch([selectedYear, selectedMonth], () => {
     router.get(route('reports.financial'), { year: selectedYear.value, month: selectedMonth.value }, { preserveState: true, replace: true });
 });
 
-function fmt(v) { return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'XAF', maximumFractionDigits: 0 }).format(v || 0); }
+function fmt(v) { return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 }).format(v || 0); }
 function marginColor(pct) { return pct >= 20 ? 'text-green-700' : pct >= 10 ? 'text-yellow-700' : 'text-red-700'; }
 
 function variation(current, prev) {

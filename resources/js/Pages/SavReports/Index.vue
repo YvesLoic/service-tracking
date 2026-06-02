@@ -7,7 +7,7 @@ import VueApexCharts from 'vue3-apexcharts';
 
 const props = defineProps({ kpis: Object, faultByProduct: Array, faultDistribution: Array, costByProduct: Array, costByClient: Array, delayByFault: Array, delayByTech: Array, ticketTrend: Array, slaBreachCount: Number });
 
-function fmt(v) { return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'XAF', maximumFractionDigits: 0 }).format(v || 0); }
+function fmt(v) { return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 }).format(v || 0); }
 
 // Fault distribution pie
 const faultPieOptions = computed(() => ({

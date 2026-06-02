@@ -30,7 +30,7 @@ const invoiceStatusColors = {
 const confirmingCancel = ref(false);
 
 function formatCurrency(v) {
-    return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'XAF', maximumFractionDigits: 0 }).format(v || 0);
+    return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 }).format(v || 0);
 }
 function formatDate(d) {
     if (!d) return '—';
@@ -59,6 +59,7 @@ function cancelPO() { router.post(route('purchase-orders.cancel', po.id), {}, { 
                 </div>
                 <div class="flex gap-2">
                     <a :href="route('purchase-orders.pdf', po.id)"><SecondaryButton>Télécharger PDF</SecondaryButton></a>
+                    <SecondaryButton @click="router.post(route('purchase-orders.send-email', po.id))">Envoyer par email</SecondaryButton>
                     <Link v-if="canEdit" :href="route('purchase-orders.edit', po.id)">
                         <SecondaryButton>Modifier</SecondaryButton>
                     </Link>
