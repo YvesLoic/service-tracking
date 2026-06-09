@@ -21,69 +21,82 @@
 
 ---
 
-## Phase 0 — Initialisation et Architecture Technique
+## Phase 0 — Initialisation et Architecture Technique [TERMINEE]
 
 **Durée estimée : 1 semaine**
 **Objectif : Poser les fondations techniques du projet.**
 
-### 0.1 — Mise en place de l'environnement de développement
+### 0.1 — Mise en place de l'environnement de développement [FAIT]
 
-- Création du projet Laravel 11 (`laravel new service-tracking`)
-- Installation et configuration de Vue.js 3 via Inertia.js (adaptateur Vue)
-- Installation et configuration de Tailwind CSS 3 (fichiers `tailwind.config.js`, directives dans `app.css`)
-- Configuration de la base de données MySQL (fichier `.env`, paramètres de connexion)
-- Mise en place du versioning Git et du `.gitignore` adapté
+- [x] Création du projet Laravel 11 (v11.31)
+- [x] Installation et configuration de Vue.js 3 via Inertia.js (adaptateur Vue, `@inertiajs/vue3` v2.0.0)
+- [x] Installation et configuration de Tailwind CSS 3 (v3.2.1, `tailwind.config.js` avec plugin forms, directives dans `app.css`)
+- [x] Configuration de la base de données MySQL (fichier `.env`, paramètres de connexion)
+- [x] Mise en place du versioning Git et du `.gitignore` adapté
+- [x] Installation des dépendances complémentaires : ApexCharts, DomPDF, Laravel-Excel, Laravel Trend
 
-### 0.2 — Modélisation de la base de données
+### 0.2 — Modélisation de la base de données [FAIT]
 
-Conception et écriture de toutes les migrations Laravel.
+Conception et écriture de toutes les migrations Laravel (12 migrations métier + 3 par défaut).
 
 **Convention importante** : toutes les colonnes à valeurs limitées (rôles, statuts, types, etc.) utilisent le type `string` en migration (et non `enum` MySQL). Les valeurs autorisées sont définies dans des **classes PHP Enum** (`App\Enums\*`), castées via `$casts` dans les modèles Eloquent. Cela permet d'ajouter, renommer ou supprimer des valeurs sans migration destructive.
 
-| Table                  | Description                                                        |
-|------------------------|--------------------------------------------------------------------|
-| `users`                | Utilisateurs du système (admin, gestionnaire, technicien SAV)      |
-| `clients`              | Fiches clients / grands comptes (ex : UFC S.A.)                    |
-| `products`             | Catalogue produits et prestations (matériel HP, Dell, services)    |
-| `purchase_orders`      | Bons de commande (référence, statut, totaux)                      |
-| `purchase_order_items` | Lignes de détail des bons de commande                              |
-| `invoices`             | Factures (numérotation auto, IR 5,5%, montant net)                |
-| `invoice_items`        | Lignes de détail des factures                                      |
-| `payments`             | Paiements enregistrés sur les factures                             |
-| `warranties`           | Suivi des garanties (6 mois) rattachées aux ventes de matériel     |
-| `sav_tickets`          | Tickets SAV (pannes, interventions, coûts)                         |
-| `activity_logs`        | Journal d'activité pour traçabilité                                |
+- [x] 12 modèles Eloquent créés avec `$fillable`, `$casts` (enums) et relations complètes
+- [x] 10 classes Enum PHP avec méthodes `label()` et `color()`
 
-### 0.3 — Authentification et gestion des rôles
+| Table                  | Description                                                        | Statut |
+|------------------------|--------------------------------------------------------------------|--------|
+| `users`                | Utilisateurs du système (admin, gestionnaire, technicien SAV)      | Fait   |
+| `clients`              | Fiches clients / grands comptes (ex : UFC S.A.)                    | Fait   |
+| `products`             | Catalogue produits et prestations (matériel HP, Dell, services)    | Fait   |
+| `purchase_orders`      | Bons de commande (référence, statut, totaux)                      | Fait   |
+| `purchase_order_items` | Lignes de détail des bons de commande                              | Fait   |
+| `invoices`             | Factures (numérotation auto, IR 5,5%, montant net)                | Fait   |
+| `invoice_items`        | Lignes de détail des factures                                      | Fait   |
+| `payments`             | Paiements enregistrés sur les factures                             | Fait   |
+| `warranties`           | Suivi des garanties (6 mois) rattachées aux ventes de matériel     | Fait   |
+| `sav_tickets`          | Tickets SAV (pannes, interventions, coûts)                         | Fait   |
+| `sla_configs`          | Configuration SLA par priorité                                     | Fait   |
+| `activity_logs`        | Journal d'activité pour traçabilité                                | Fait   |
 
-- Installation de Laravel Breeze (stack Inertia + Vue)
-- Définition de 3 rôles utilisateur :
+### 0.3 — Authentification et gestion des rôles [FAIT]
+
+- [x] Installation de Laravel Breeze (stack Inertia + Vue) avec 9 contrôleurs d'authentification
+- [x] Définition de 3 rôles utilisateur via `UserRole` enum :
   - **Administrateur** : accès complet, configuration, rapports de direction
   - **Gestionnaire** : gestion des clients, bons de commande, factures, reporting
   - **Technicien SAV** : gestion des tickets SAV, suivi des garanties
-- Middleware de contrôle d'accès par rôle
-- Pages de login, inscription, réinitialisation de mot de passe
+- [x] Middleware de contrôle d'accès par rôle (`RoleMiddleware`)
+- [x] Middleware de vérification utilisateur actif (`EnsureUserIsActive`)
+- [x] Pages de login, inscription, réinitialisation de mot de passe (6 composants Vue Auth)
 
-### 0.4 — Layout et navigation de base
+### 0.4 — Layout et navigation de base [FAIT]
 
-- Création du layout principal (sidebar responsive + navbar)
-- Système de navigation dynamique selon le rôle de l'utilisateur
-- Composants Vue réutilisables : boutons, modales, tableaux, badges de statut, alertes
-- Configuration des couleurs et du design system dans Tailwind
+- [x] Création du layout principal (`AuthenticatedLayout.vue` : sidebar responsive + navbar)
+- [x] Layout invité (`GuestLayout.vue`) pour les pages d'authentification
+- [x] Système de navigation dynamique selon le rôle de l'utilisateur (filtrage par rôle)
+- [x] 19 composants Vue réutilisables : boutons (Primary, Secondary, Danger), Modal, ConfirmModal, DataTable, Pagination, StatCard, StatusBadge, FlashMessages, Dropdown, inputs, etc.
+- [x] Configuration des couleurs et du design system dans Tailwind (sidebar #1F2937, accents indigo)
+- [x] Page Dashboard avec structure KPI
 
-### 0.5 — Données de test (Seeders & Factories)
+### 0.5 — Données de test (Seeders & Factories) [FAIT]
 
-- Factories Laravel pour chaque modèle
-- Seeder principal avec données réalistes :
-  - Clients exemples (UFC S.A., autres grands comptes)
-  - Produits (claviers HP, souris, chargeurs Dell, prestations de service)
-  - Bons de commande et factures exemples (dont facture n°0180)
-  - Tickets SAV avec différents statuts
+- [x] 3 Factories Laravel (User, Client, Product) avec variantes par type/rôle
+- [x] Seeder principal avec données réalistes :
+  - [x] 3 utilisateurs (admin, gestionnaire, technicien) avec identifiants définis
+  - [x] 6+ clients (UFC S.A., TechnoPlus SARL, African Digital Services + factory)
+  - [x] 9 produits (matériel informatique, prestations de service, consommables)
+  - [x] 2 bons de commande avec lignes de détail
+  - [x] 2 factures (1 payée, 1 en retard) avec calculs IR 5,5%
+  - [x] 1 paiement par virement
+  - [x] 1 garantie active
+  - [x] 2 tickets SAV (différents statuts et priorités)
+  - [x] 4 configurations SLA (par niveau de priorité)
 
-**Livrables Phase 0 :**
-- Projet fonctionnel avec authentification
-- Base de données complète et peuplée
-- Interface de base navigable
+**Livrables Phase 0 : TOUS LIVRES**
+- [x] Projet fonctionnel avec authentification
+- [x] Base de données complète et peuplée
+- [x] Interface de base navigable
 
 ---
 
