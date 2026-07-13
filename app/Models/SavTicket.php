@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use App\Enums\FaultType;
+use App\Models\SlaConfig;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class SavTicket extends Model
 {
@@ -58,6 +60,16 @@ class SavTicket extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function comments(): HasMany
+    {
+        return $this->hasMany(TicketComment::class);
+    }
+
+    public function slaConfig()
+    {
+        return $this->hasOne(SlaConfig::class, 'priority', 'priority');
     }
 
     public function getResolutionTimeHoursAttribute(): ?float

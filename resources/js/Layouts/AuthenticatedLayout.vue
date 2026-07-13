@@ -14,14 +14,21 @@ const navigation = computed(() => {
     const role = user.value?.role;
     const items = [
         { name: 'Tableau de bord', href: 'dashboard', icon: 'dashboard', roles: ['admin', 'gestionnaire', 'technicien'] },
-        { name: 'Clients', href: 'dashboard', icon: 'clients', roles: ['admin', 'gestionnaire'] },
-        { name: 'Produits', href: 'dashboard', icon: 'products', roles: ['admin', 'gestionnaire'] },
-        { name: 'Bons de commande', href: 'dashboard', icon: 'orders', roles: ['admin', 'gestionnaire'] },
-        { name: 'Factures', href: 'dashboard', icon: 'invoices', roles: ['admin', 'gestionnaire'] },
-        { name: 'Paiements', href: 'dashboard', icon: 'payments', roles: ['admin', 'gestionnaire'] },
-        { name: 'Tickets SAV', href: 'dashboard', icon: 'tickets', roles: ['admin', 'gestionnaire', 'technicien'] },
-        { name: 'Garanties', href: 'dashboard', icon: 'warranties', roles: ['admin', 'gestionnaire', 'technicien'] },
-        { name: 'Rapports', href: 'dashboard', icon: 'reports', roles: ['admin'] },
+        { name: 'Clients', href: 'clients.index', icon: 'clients', roles: ['admin', 'gestionnaire'] },
+        { name: 'Produits', href: 'products.index', icon: 'products', roles: ['admin', 'gestionnaire'] },
+        { name: 'Bons de commande', href: 'purchase-orders.index', icon: 'orders', roles: ['admin', 'gestionnaire'] },
+        { name: 'Factures', href: 'invoices.index', icon: 'invoices', roles: ['admin', 'gestionnaire'] },
+        { name: 'Paiements', href: 'payments.index', icon: 'payments', roles: ['admin', 'gestionnaire'] },
+        { name: 'Tickets SAV', href: 'sav-tickets.index', icon: 'tickets', roles: ['admin', 'gestionnaire', 'technicien'] },
+        { name: 'Garanties', href: 'warranties.index', icon: 'warranties', roles: ['admin', 'gestionnaire', 'technicien'] },
+        { name: 'Reporting SAV', href: 'sav-reports.index', icon: 'reports', roles: ['admin', 'gestionnaire', 'technicien'] },
+        { name: 'Rentabilité', href: 'reports.profitability', icon: 'reports', roles: ['admin', 'gestionnaire'] },
+        { name: 'Rapport financier', href: 'reports.financial', icon: 'reports', roles: ['admin'] },
+        { name: 'Encaissements', href: 'reports.collections', icon: 'payments', roles: ['admin', 'gestionnaire'] },
+        { name: 'Synthèse Direction', href: 'direction.synthesis', icon: 'reports', roles: ['admin'] },
+        { name: 'Rentabilité réelle', href: 'direction.profitability', icon: 'reports', roles: ['admin'] },
+        { name: 'Utilisateurs', href: 'admin.users.index', icon: 'clients', roles: ['admin'] },
+        { name: 'Configuration SLA', href: 'admin.sla.index', icon: 'warranties', roles: ['admin'] },
     ];
     return items.filter(item => item.roles.includes(role));
 });
@@ -51,7 +58,7 @@ const icons = {
         <!-- Sidebar -->
         <aside
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-            class="fixed inset-y-0 left-0 z-50 w-64 transform bg-gray-900 transition-transform duration-300 ease-in-out lg:translate-x-0"
+            class="fixed inset-y-0 left-0 z-50 w-64 flex flex-col transform bg-gray-900 transition-transform duration-300 ease-in-out lg:translate-x-0"
         >
             <!-- Logo -->
             <div class="flex h-16 items-center gap-3 px-6 border-b border-gray-800">
@@ -59,14 +66,14 @@ const icons = {
                 <span class="text-lg font-bold text-white">ServiceTrack</span>
             </div>
 
-            <!-- Navigation -->
-            <nav class="mt-4 space-y-1 px-3">
+            <!-- Navigation (scrollable) -->
+            <nav class="flex-1 overflow-y-auto mt-4 space-y-1 px-3 pb-4">
                 <Link
                     v-for="item in navigation"
                     :key="item.name"
                     :href="route(item.href)"
                     :class="[
-                        route().current(item.href)
+                        route().current(item.href) || route().current(item.href.replace('.index', '.*'))
                             ? 'bg-gray-800 text-white'
                             : 'text-gray-300 hover:bg-gray-800 hover:text-white',
                         'group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
@@ -79,8 +86,8 @@ const icons = {
                 </Link>
             </nav>
 
-            <!-- User info bottom -->
-            <div class="absolute bottom-0 left-0 right-0 border-t border-gray-800 p-4">
+            <!-- User info bottom (sticky) -->
+            <div class="shrink-0 border-t border-gray-800 p-4">
                 <div class="flex items-center gap-3">
                     <div class="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-600 text-sm font-semibold text-white">
                         {{ user?.name?.charAt(0).toUpperCase() }}

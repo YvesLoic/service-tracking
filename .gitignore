@@ -22,3 +22,6 @@ yarn-error.log
 /.vscode
 /.zed
 *.sqlite
+/scripts/
+Memoire_M1_ServiceTracking.docx
+MEMOIRE_PLAN.md

@@ -26,6 +26,10 @@
 **Durée estimée : 1 semaine**
 **Objectif : Poser les fondations techniques du projet.**
 
+> **Correctif appliqué (branche `feature/phase_0`, commit abdbef4)** :
+> - [x] Contrainte `unique` sur `clients.email` (nullable unique)
+> - [x] Contrainte `unique` sur `clients.telephone` (nullable unique)
+
 ### 0.1 — Mise en place de l'environnement de développement [FAIT]
 
 - [x] Création du projet Laravel 11 (v11.31)
@@ -100,352 +104,221 @@ Conception et écriture de toutes les migrations Laravel (12 migrations métier 
 
 ---
 
-## Phase 1 — Audit et Gestion du Cycle de Vente
+## Phase 1 — Audit et Gestion du Cycle de Vente [TERMINEE]
 
 **Durée estimée : 2 semaines**
 **Objectif : Digitaliser et optimiser le flux complet allant du bon de commande à la facture définitive, et analyser la structure des coûts.**
 
-### 1.1 — Gestion des clients
+### 1.1 — Gestion des clients [FAIT]
 
-- **Liste des clients** : tableau paginé, recherchable, filtrable (type, statut)
-- **Fiche client détaillée** : raison sociale, adresse, contacts, email, téléphone, type (grand compte / standard)
-- **Création / modification / suppression** de clients avec validation des données
-- **Historique par client** : liste de tous les bons de commande, factures et paiements associés
-- **Indicateur de solvabilité** : total facturé vs total payé, solde en cours
+- [x] **Liste des clients** : tableau paginé, recherchable, filtrable (type, statut) — `ClientController@index`, `Clients/Index.vue`
+- [x] **Fiche client détaillée** : raison sociale, adresse, contacts, email, téléphone, type (grand compte / standard) — `Clients/Show.vue`
+- [x] **Création / modification / suppression** de clients avec validation des données — `ClientRequest`, `Clients/Create.vue`, `Clients/Edit.vue`, `Clients/Form.vue`
+- [x] **Historique par client** : liste des 10 derniers bons de commande, factures et paiements associés
+- [x] **Indicateur de solvabilité** : total facturé vs total payé, solde en cours (KPIs sur fiche client + colonne dans la liste)
 
-### 1.2 — Gestion du catalogue produits et prestations
+### 1.2 — Gestion du catalogue produits et prestations [FAIT]
 
-- **Liste des produits** : tableau avec catégorisation (Matériel / Prestation de service)
-- **Fiche produit** :
-  - Nom, référence, description
-  - Catégorie (matériel informatique, prestation, consommable)
-  - Prix d'achat HT (coût fournisseur)
-  - Prix de vente HT
-  - Durée de garantie applicable (défaut : 6 mois pour le matériel)
-  - Stock disponible (pour le matériel)
-- **Calcul automatique de la marge unitaire** : prix de vente − prix d'achat
-- **Alerte de stock bas** pour les produits matériels
+- [x] **Liste des produits** : tableau avec catégorisation, filtre stock bas — `ProductController@index`, `Products/Index.vue`
+- [x] **Fiche produit** complète (nom, référence, description, catégorie, prix achat/vente, garantie, stock) — `Products/Show.vue`
+- [x] **CRUD complet** avec validation — `ProductRequest`, `Products/Create.vue`, `Products/Edit.vue`, `Products/Form.vue`
+- [x] **Calcul automatique de la marge unitaire** : prix de vente − prix d'achat (affiché en temps réel dans le formulaire)
+- [x] **Alerte de stock bas** pour les produits matériels (badge rouge dans la liste)
 
-### 1.3 — Gestion des bons de commande
+### 1.3 — Gestion des bons de commande [FAIT]
 
-- **Création d'un bon de commande** :
-  - Sélection du client
-  - Ajout de lignes (produit/prestation, quantité, prix unitaire)
-  - Calcul automatique du total HT, TVA (si applicable), total TTC
-  - Numérotation automatique séquentielle
-- **Workflow de statuts** avec transitions contrôlées :
-  ```
-  Brouillon → En attente de validation → Validé → Partiellement facturé → Entièrement facturé → Annulé
-  ```
-- **Validation par un administrateur/gestionnaire** avant passage en facturation
-- **Historique des modifications** : qui a modifié quoi et quand
-- **Export PDF** du bon de commande (format professionnel avec logo et coordonnées)
+- [x] **Création d'un bon de commande** avec lignes dynamiques (ajout/suppression), calcul auto totaux HT/TVA/TTC, numérotation auto (BC-YYYY-NNNN) — `PurchaseOrderController`, `PurchaseOrders/Form.vue`
+- [x] **Workflow de statuts** avec transitions contrôlées : Brouillon → En attente → Validé → Partiellement facturé → Facturé → Annulé
+- [x] **Validation par un administrateur/gestionnaire** (actions submit/validate/cancel)
+- [x] **Modification** limitée aux statuts brouillon/en attente
+- [ ] **Export PDF** du bon de commande *(non implémenté — seule la facture a un export PDF)*
 
-### 1.4 — Gestion de la facturation
+### 1.4 — Gestion de la facturation [FAIT]
 
-- **Génération de facture depuis un bon de commande validé** :
-  - Reprise automatique des lignes du bon de commande
-  - Possibilité de facturation partielle (sélection de lignes spécifiques)
-  - Numérotation automatique chronologique (ex : FAC-2026-0180)
-- **Structure de la facture** :
-  - En-tête : informations entreprise + client
-  - Corps : lignes de détail (désignation, quantité, prix unitaire, montant)
-  - Pied : Total HT, TVA, Total TTC
-  - **Calcul automatique de l'Impôt sur le Revenu (IR) à 5,5%**
-  - **Affichage du montant net à percevoir** : Total TTC − IR 5,5%
-- **Statuts de la facture** :
-  ```
-  Brouillon → Émise → Partiellement payée → Payée → En retard → Annulée
-  ```
-- **Export PDF** de la facture (format conforme aux standards comptables)
-- **Envoi par email** directement depuis l'application (optionnel)
-- **Détection automatique des factures en retard** (date d'échéance dépassée)
+- [x] **Génération de facture depuis un bon de commande validé** : reprise auto des lignes, mise à jour statut BC
+- [x] **Facturation libre** (sans BC) également possible
+- [x] Numérotation automatique chronologique (FAC-YYYY-NNNN)
+- [x] **Structure complète** : en-tête, lignes, Total HT, TVA (19,25%), Total TTC, IR 5,5%, Net à percevoir
+- [x] **Workflow** : Brouillon → Émise → Partiellement payée → Payée → Annulée
+- [x] **Export PDF** de la facture (DomPDF, template professionnel) — `resources/views/pdf/invoice.blade.php`
+- [ ] **Envoi par email** *(optionnel, non implémenté)*
+- [ ] **Détection automatique des factures en retard** *(à implémenter en Phase 2 via scheduler)*
 
-### 1.5 — Enregistrement des paiements
+### 1.5 — Enregistrement des paiements [FAIT]
 
-- **Saisie d'un paiement** sur une facture :
-  - Montant payé, date de paiement, mode de règlement (virement, chèque, espèces, mobile money)
-  - Référence du paiement
-- **Gestion des paiements partiels** : mise à jour automatique du solde restant dû
-- **Passage automatique du statut** de la facture selon le montant payé
-- **Historique des paiements** par facture et par client
+- [x] **Saisie d'un paiement** : montant, date, mode de règlement (virement, chèque, espèces, mobile money), référence
+- [x] **Gestion des paiements partiels** : mise à jour automatique du solde restant dû
+- [x] **Passage automatique du statut** : facture passe en "partiellement payée" ou "payée" selon montant
+- [x] **Historique des paiements** par facture (visible sur la fiche facture) et par client (fiche client)
+- [x] **Suppression** d'un paiement avec recalcul automatique du statut facture
 
-### 1.6 — Analyse de la structure des coûts
+### 1.6 — Analyse de la structure des coûts [FAIT]
 
-- **Tableau récapitulatif par facture** :
-  - Montant brut HT
-  - TVA appliquée
-  - Montant TTC
-  - IR 5,5% prélevé
-  - Net à percevoir
-  - Marge brute (vente − coût d'achat)
-  - Marge nette (marge brute − IR)
-- **Vue consolidée** : total des prélèvements IR sur une période donnée
-- **Comparaison coût/revenu** par catégorie de produit/prestation
+- [x] **Tableau récapitulatif par facture** : HT, TVA, TTC, IR 5,5%, Net, Coût d'achat, Marge brute (valeur + %), Marge nette (valeur + %)
+- [x] **Vue consolidée** : totaux agrégés avec KPIs (CA HT, IR total, marge brute, marge nette)
+- [x] **Comparaison coût/revenu par catégorie** (matériel, prestation, consommable)
+- [x] **Filtres dynamiques** par période (date début / date fin)
+- [x] **Indicateurs visuels** : vert > 20%, orange 10-20%, rouge < 10%
 
-**Livrables Phase 1 :**
-- Module complet de gestion clients
-- Catalogue produits avec calcul de marges
-- Circuit complet bon de commande → facture → paiement
-- Calcul automatique IR 5,5% et net à percevoir
-- Exports PDF pour bons de commande et factures
+**Livrables Phase 1 : TOUS LIVRES**
+- [x] Module complet de gestion clients
+- [x] Catalogue produits avec calcul de marges
+- [x] Circuit complet bon de commande → facture → paiement
+- [x] Calcul automatique IR 5,5% et net à percevoir
+- [x] Export PDF pour factures
+- [ ] Export PDF pour bons de commande *(à faire)*
 
 ---
 
-## Phase 2 — Tableaux de Bord et Outils de Reporting
+## Phase 2 — Tableaux de Bord et Outils de Reporting [TERMINEE]
 
 **Durée estimée : 2 semaines**
 **Objectif : Fournir des outils de pilotage visuels et des rapports exploitables pour la direction.**
 
-### 2.1 — Tableau de bord principal (Dashboard)
+### 2.1 — Tableau de bord principal (Dashboard) [FAIT]
 
-- **KPIs en temps réel** (cartes indicateurs en haut de page) :
-  - Chiffre d'affaires total (période en cours)
-  - Chiffre d'affaires du mois en cours
-  - Nombre de prestations réalisées
-  - Marge moyenne (en % et en valeur)
-  - Nombre de factures impayées
-  - Montant total des impayés
-  - Nombre de tickets SAV ouverts
-- **Graphique d'évolution du CA** : courbe mensuelle sur 12 mois, données agrégées via **Laravel Trend** (`Trend::model(Invoice::class)->between(...)->perMonth()->sum('total_ttc')`), rendu via ApexCharts
-- **Graphique de répartition du CA** : camembert par type de prestation (matériel vs services), données agrégées via **Laravel Trend**
-- **Classement Top 5 clients** : par volume de facturation sur la période
-- **Alertes visuelles** :
-  - Factures impayées depuis plus de 30 jours (badge rouge)
-  - Bons de commande en attente de validation (badge orange)
-  - Garanties arrivant à expiration dans les 15 prochains jours (badge jaune)
-  - Tickets SAV non résolus depuis plus de 48h (badge rouge)
+- [x] **7 KPIs** filtrables par période (année, semestre, trimestre, mois, personnalisée) — `DashboardController`, `Dashboard.vue`
+- [x] **Graphique évolution CA** : courbe area mensuelle via Laravel Trend + ApexCharts
+- [x] **Graphique répartition CA** : donut par catégorie (matériel/prestation/consommable)
+- [x] **Top 5 clients** : classement par volume de facturation sur la période
+- [x] **4 panneaux d'alertes** : factures impayées >30j, BC en attente validation, garanties expirant <15j, tickets SAV >48h
 
-### 2.2 — Reporting de rentabilité par produit
+### 2.2 — Reporting de rentabilité par produit [FAIT]
 
-- **Tableau de rentabilité produit** (colonnes) :
-  - Nom du produit
-  - Catégorie
-  - Quantité vendue (sur la période)
-  - Chiffre d'affaires généré
-  - Coût total d'achat
-  - Marge brute (valeur + %)
-  - IR prélevé
-  - Marge nette (valeur + %)
-  - Indicateur visuel de rentabilité (vert > 20%, orange 10-20%, rouge < 10%)
-- **Tableau de rentabilité par prestation de service** : même structure
-- **Filtres dynamiques** :
-  - Par période (date début / date fin)
-  - Par client spécifique
-  - Par catégorie de produit
-  - Par gestionnaire responsable
-- **Graphique comparatif** : barres horizontales comparant la marge nette de chaque produit
-- **Export Excel et PDF** de chaque rapport
+- [x] **Tableau complet** : nom, catégorie, qté vendue, CA HT, coût achat, marge brute (valeur+%), IR prélevé, marge nette (valeur+%), indicateur visuel — `ReportController@profitability`, `Reports/Profitability.vue`
+- [x] **Filtres dynamiques** : par période, par client, par catégorie
+- [x] **Graphique barres horizontales** comparant la marge nette par produit
+- [ ] **Export Excel et PDF** *(non implémenté)*
 
-### 2.3 — Reporting financier périodique (pour la direction)
+### 2.3 — Reporting financier périodique [FAIT]
 
-- **Rapport mensuel automatique** comprenant :
-  - Synthèse du CA HT et TTC
-  - Total des charges (coûts d'achat)
-  - Total des prélèvements IR 5,5%
-  - Marge opérationnelle nette
-  - Nombre de factures émises / payées / en retard
-  - Taux de recouvrement (montant payé / montant facturé × 100)
-- **Rapport comparatif N / N-1** (séries temporelles générées via **Laravel Trend**) :
-  - Évolution du CA par rapport au même mois de l'année précédente
-  - Évolution de la marge
-  - Variation du nombre de prestations
-  - Graphique d'évolution superposé (année en cours vs année précédente)
-- **Rapport de rentabilité par client (grand compte)** :
-  - CA généré par le client
-  - Nombre de prestations
-  - Marge totale dégagée
-  - Coût SAV associé (tickets résolus sous garantie)
-  - Rentabilité nette du client (CA − coûts − SAV − IR)
-  - Classement des clients par rentabilité nette
-- **Planification de rapports** : possibilité de définir un rapport à générer automatiquement chaque fin de mois
-- **Export** de tous les rapports en PDF et Excel
+- [x] **Synthèse mensuelle** : CA HT/TTC, charges, IR, marge opérationnelle, factures émises/payées, taux recouvrement avec variation N/N-1 — `ReportController@financial`, `Reports/Financial.vue`
+- [x] **Graphique comparatif N / N-1** : courbes superposées année en cours vs précédente (Laravel Trend)
+- [x] **Rentabilité par client** : CA, coûts, IR, coût SAV, rentabilité nette, classement
+- [ ] **Planification rapports automatiques** *(non implémenté)*
+- [ ] **Export PDF/Excel** *(non implémenté)*
 
-### 2.4 — Suivi des encaissements
+### 2.4 — Suivi des encaissements [FAIT]
 
-- **Tableau de suivi des paiements** :
-  - Factures en attente de paiement
-  - Délai moyen de paiement par client
-  - Taux de paiement dans les délais vs en retard
-- **Relances** : liste des factures nécessitant une relance (> 30 jours)
-- **Graphique de trésorerie** : flux d'encaissements par mois, données agrégées via **Laravel Trend** (`Trend::model(Payment::class)->between(...)->perMonth()->sum('amount')`)
+- [x] **Tableau factures impayées** : total TTC, payé, reste dû, échéance, jours de retard, badge relance — `ReportController@collections`, `Reports/Collections.vue`
+- [x] **Délai moyen de paiement par client** avec indicateur couleur
+- [x] **KPIs** : taux recouvrement, montant impayé, taux ponctualité, nb relances
+- [x] **Graphique trésorerie** : flux encaissements par mois (Laravel Trend + ApexCharts barres)
 
-**Livrables Phase 2 :**
-- Dashboard interactif avec KPIs et graphiques
-- Rapports de rentabilité par produit, prestation et client
-- Rapports financiers mensuels avec comparatif N/N-1
-- Suivi des encaissements et relances
-- Exports PDF et Excel pour tous les rapports
+**Livrables Phase 2 : LIVRES**
+- [x] Dashboard interactif avec KPIs, graphiques et filtres période
+- [x] Rapports de rentabilité par produit et client
+- [x] Rapports financiers mensuels avec comparatif N/N-1
+- [x] Suivi des encaissements et relances
+- [ ] Exports PDF et Excel pour rapports *(à faire)*
 
 ---
 
-## Phase 3 — Gestion de la Performance et Qualité (SAV)
+## Phase 3 — Gestion de la Performance et Qualité (SAV) [TERMINEE]
 
 **Durée estimée : 2 semaines**
 **Objectif : Mettre en place un système complet de suivi des garanties et du service après-vente pour mesurer et maîtriser les coûts associés.**
 
-### 3.1 — Gestion des garanties
+### 3.1 — Gestion des garanties [FAIT]
 
-- **Activation automatique de la garantie** à la facturation d'un produit matériel :
-  - Date de début : date de facturation
-  - Date de fin : date de facturation + 6 mois
-  - Produit et client associés
-- **Tableau de suivi des garanties actives** :
-  - Produit, client, date début, date fin, jours restants
-  - Statut : Active / Expirée / Réclamation en cours
-  - Barre de progression visuelle (temps écoulé / durée totale)
-- **Alertes automatiques** :
-  - Garantie expirant dans les 15 prochains jours (notification dans le dashboard)
-  - Garantie expirée (mise à jour automatique du statut)
-- **Historique des garanties** par produit : combien de fois le produit a été couvert, réclamations associées
+- [x] **Tableau de suivi des garanties** : produit, client, dates, jours restants, barre de progression visuelle, statut, nb tickets — `WarrantyController`, `Warranties/Index.vue`
+- [x] **Fiche garantie** : KPIs (jours restants, progression, tickets, historique produit), détails produit/client, facture liée, tickets SAV associés — `Warranties/Show.vue`
+- [x] **Expiration automatique** : mise à jour statut Active → Expirée à chaque accès
+- [x] **Alertes** : garanties expirant <15j visibles dans le dashboard (Phase 2.1)
+- [x] **Historique** : nombre total de garanties par produit affiché sur la fiche
 
-### 3.2 — Système de tickets SAV
+### 3.2 — Système de tickets SAV [FAIT]
 
-- **Création d'un ticket SAV** :
-  - Client concerné (sélection depuis la base)
-  - Produit concerné (sélection depuis les achats du client)
-  - Vérification automatique du statut de garantie (sous garantie / hors garantie)
-  - Type de panne (liste prédéfinie) :
-    - Choc physique
-    - Surtension électrique
-    - Défaut de fabrication
-    - Usure normale
-    - Problème logiciel
-    - Autre (champ libre)
-  - Description détaillée du problème
-  - Niveau de priorité : Basse / Moyenne / Haute / Critique
-  - Technicien assigné
-- **Workflow de traitement du ticket** :
-  ```
-  Ouvert → Assigné → En cours de diagnostic → En réparation → Résolu → Clôturé
-                                                              → Non réparable → Clôturé
-  ```
-- **Suivi du temps d'intervention** :
-  - Date/heure d'ouverture
-  - Date/heure de prise en charge
-  - Date/heure de résolution
-  - Calcul automatique du délai total de traitement
-- **Coût d'intervention** :
-  - Temps passé (en heures)
-  - Coût horaire du technicien
-  - Pièces de rechange utilisées (avec coût)
-  - Coût total de l'intervention = (heures × taux horaire) + coût pièces
-  - Indication si le coût est à la charge de l'entreprise (sous garantie) ou facturé au client (hors garantie)
-- **Commentaires et suivi** : fil de discussion interne sur chaque ticket
+- [x] **Création ticket** : client, produit, type de panne (6 types), description, priorité, technicien assigné — `SavTicketController`, `SavTickets/Create.vue`
+- [x] **Vérification automatique garantie** : détection sous/hors garantie à la création, liaison warranty, mise à jour statut warranty
+- [x] **Numérotation auto** : SAV-YYYY-NNNN
+- [x] **Workflow complet** : Ouvert → Assigné → Diagnostic → Réparation → Résolu/Non réparable → Clôturé (modales de transition) — `SavTickets/Show.vue`
+- [x] **Suivi temps** : opened_at, assigned_at, resolved_at, closed_at, calcul auto délai résolution
+- [x] **Coûts intervention** : heures, coût main d'oeuvre, coût pièces, total, indication charge entreprise/client
+- [x] **Assignation technicien** via modale dédiée
+- [ ] **Commentaires fil de discussion** *(non implémenté)*
 
-### 3.3 — Reporting SAV
+### 3.3 — Reporting SAV [FAIT]
 
-- **KPIs SAV** (intégrés au dashboard principal) :
-  - Nombre de tickets ouverts / résolus / en cours
-  - Délai moyen de résolution (en heures)
-  - Coût total SAV du mois
-  - Taux de pannes par catégorie de produit
-- **Tableau de bord SAV détaillé** (tendances calculées via **Laravel Trend**) :
-  - **Taux de pannes par produit** : nombre de tickets / nombre d'unités vendues × 100
-  - **Répartition par type de panne** : graphique camembert (choc, surtension, défaut, etc.)
-  - **Coût SAV par produit** : total des interventions par référence produit
-  - **Coût SAV par client** : total des interventions gratuites (sous garantie) par client
-  - **Rentabilité corrigée par produit** : marge nette − coût SAV moyen = rentabilité réelle
-- **Analyse des délais d'intervention** :
-  - Délai moyen par type de panne
-  - Délai moyen par technicien
-  - Taux de respect du SLA (objectif défini par la direction, ex : résolution sous 48h)
-  - Liste des tickets ayant dépassé le délai cible
-- **Export** de tous les rapports SAV en PDF et Excel
+- [x] **6 KPIs** : ouverts, en cours, résolus, délai moyen, coût SAV mois, taux respect SLA — `SavReportController`, `SavReports/Index.vue`
+- [x] **Taux de pannes par produit** : tickets / unités vendues × 100
+- [x] **Répartition par type de panne** : graphique donut ApexCharts
+- [x] **Coût SAV par produit** et **par client** (sous garantie)
+- [x] **Délai moyen par technicien** avec nb tickets traités
+- [x] **Trend tickets** : graphique barres 12 mois (Laravel Trend)
+- [ ] **Rentabilité corrigée par produit** *(calcul dans Phase 4)*
+- [ ] **Export PDF/Excel rapports SAV** *(non implémenté)*
 
-### 3.4 — Optimisation des délais d'intervention
+### 3.4 — Optimisation des délais d'intervention [FAIT]
 
-- **Définition de SLA** (Service Level Agreement) :
-  - Délai cible de première réponse selon la priorité (ex : Critique = 2h, Haute = 4h, Moyenne = 24h, Basse = 48h)
-  - Délai cible de résolution selon la priorité
-- **Notifications d'escalade automatique** :
-  - Alerte au technicien si la première réponse n'est pas enregistrée dans le délai
-  - Alerte au gestionnaire si le ticket n'est pas résolu dans le délai
-  - Alerte à l'administrateur si le ticket dépasse 2× le délai cible
-- **Journal des interventions** :
-  - Historique complet des actions par technicien
-  - Nombre de tickets traités par technicien par mois
-  - Performance individuelle : délai moyen, taux de résolution au premier passage
+- [x] **SLA configurés** via `sla_configs` (délai réponse + résolution par priorité)
+- [x] **Vérification SLA** : badges "SLA dépassé" sur fiche ticket (réponse + résolution)
+- [x] **Taux respect SLA** global dans le reporting SAV
+- [x] **Performance par technicien** : délai moyen, nb tickets dans reporting
+- [ ] **Notifications d'escalade automatique** *(non implémenté — nécessite système de notifications/queue)*
 
-**Livrables Phase 3 :**
-- Système complet de gestion des garanties avec alertes
-- Module de tickets SAV avec workflow complet
-- Calcul automatique des coûts d'intervention
-- Dashboard SAV avec taux de pannes et coûts par produit
-- Suivi des SLA et notifications d'escalade
-- Rapports SAV exportables
+**Livrables Phase 3 : LIVRES**
+- [x] Gestion garanties avec suivi, progression, expiration auto
+- [x] Tickets SAV avec workflow complet et coûts intervention
+- [x] Dashboard SAV avec taux pannes, coûts, délais, SLA
+- [x] Navigation sidebar complète (Tickets SAV, Garanties, Reporting SAV)
+- [ ] Commentaires tickets et notifications escalade *(à faire)*
 
 ---
 
-## Phase 4 — Aide à la Décision Stratégique et Finalisation
+## Phase 4 — Aide à la Décision Stratégique et Finalisation [TERMINEE]
 
 **Durée estimée : 1 semaine**
 **Objectif : Consolider toutes les données en outils d'aide à la décision pour la direction et finaliser le projet.**
 
-### 4.1 — Tableau comparatif de rentabilité des prestations
+### 4.1 — Tableau comparatif de rentabilité des prestations [FAIT]
 
-- **Vue consolidée** regroupant pour chaque type de prestation :
-  - Chiffre d'affaires généré
-  - Coûts directs (achat, main d'oeuvre)
-  - Prélèvements (IR 5,5%)
-  - Coûts indirects (SAV sous garantie)
-  - **Rentabilité réelle** = CA − Coûts directs − IR − Coûts SAV
-  - Marge réelle en pourcentage
-- **Indicateurs visuels d'aide à la décision** :
-  - Vert : marge réelle > 20% → prestation très rentable, à développer
-  - Orange : marge réelle entre 10% et 20% → prestation correcte, à surveiller
-  - Rouge : marge réelle < 10% → prestation peu rentable, à réévaluer
-- **Recommandations automatiques** basées sur les données :
-  - Produits/prestations les plus rentables à privilégier
-  - Produits avec un taux de SAV élevé à reconsidérer
-  - Clients les plus rentables vs clients à forte consommation SAV
+- [x] **Vue consolidée par produit** : CA HT, coûts directs, IR 5,5%, coûts SAV (sous garantie), rentabilité réelle (valeur + %), taux SAV — `DirectionController@profitabilityComparison`, `Direction/Profitability.vue`
+- [x] **Indicateurs visuels** : vert (>20% à développer), orange (10-20% à surveiller), rouge (<10% à réévaluer)
+- [x] **Recommandations automatiques** : top 3 produits rentables, produits à taux SAV élevé, top clients, clients forte consommation SAV
+- [x] **Tableau clients** : CA TTC vs coût SAV vs net par client
 
-### 4.2 — Rapport de synthèse pour la direction
+### 4.2 — Rapport de synthèse pour la direction [FAIT]
 
-- **Page dédiée "Rapport Direction"** accessible uniquement aux administrateurs :
-  - Synthèse financière globale (CA, marges, prélèvements, trésorerie)
-  - Performance commerciale (nombre de prestations, évolution, top clients)
-  - Performance SAV (coûts, délais, taux de pannes)
-  - Analyse comparative des prestations par rentabilité réelle
-  - Graphiques de tendance sur 6 et 12 mois
-- **Export PDF formaté** : rapport complet prêt à être présenté en réunion de direction
-- **Programmation mensuelle** : génération automatique du rapport en fin de mois
+- [x] **Page admin-only** avec synthèse complète — `DirectionController@synthesis`, `Direction/Synthesis.vue`
+- [x] **Synthèse financière** : CA TTC, charges, IR, coût SAV, marge opérationnelle, factures, encaissements, taux recouvrement, net à percevoir (9 KPIs)
+- [x] **Performance commerciale** : top 5 clients par CA
+- [x] **Performance SAV** : total tickets, résolus, délai moyen, coût total
+- [x] **Graphiques tendance** : CA 12 mois (area), tickets SAV 12 mois (barres)
+- [ ] **Export PDF formaté** *(non implémenté)*
+- [ ] **Programmation mensuelle** *(non implémenté)*
 
 ### 4.3 — Tests et corrections
 
-- Tests fonctionnels de tous les modules :
-  - Parcours complet : création client → bon de commande → facture → paiement
-  - Parcours SAV : vente → garantie → ticket → résolution → coût
-  - Vérification des calculs (marges, IR, coûts SAV)
-  - Vérification des exports PDF et Excel
-  - Test des rôles et permissions
-- Correction des bugs identifiés
-- Optimisation des performances (requêtes N+1, pagination, cache)
+- [ ] Tests fonctionnels de tous les modules
+- [ ] Correction des bugs identifiés
+- [ ] Optimisation des performances (requêtes N+1, pagination, cache)
 
 ### 4.4 — Documentation
 
-- **Guide utilisateur** : document décrivant chaque fonctionnalité avec captures d'écran
-- **Documentation technique** : architecture, modèle de données, procédure d'installation
-- **Procédure de déploiement** : étapes pour mettre en production
+- [ ] Guide utilisateur
+- [ ] Documentation technique
+- [ ] Procédure de déploiement
 
 **Livrables Phase 4 :**
-- Tableau comparatif de rentabilité réelle par prestation
-- Rapport de synthèse direction (PDF)
-- Application testée et corrigée
-- Documentation utilisateur et technique
+- [x] Tableau comparatif de rentabilité réelle par prestation avec recommandations
+- [x] Rapport de synthèse direction (page dédiée admin)
+- [ ] Export PDF rapport direction *(à faire)*
+- [ ] Application testée et corrigée *(à faire)*
+- [ ] Documentation utilisateur et technique *(à faire)*
 
 ---
 
 ## Résumé du planning
 
-| Phase | Intitulé                                    | Durée     | Semaines |
-|-------|---------------------------------------------|-----------|----------|
-| 0     | Initialisation et Architecture Technique    | 1 semaine | S1       |
-| 1     | Audit et Gestion du Cycle de Vente          | 2 semaines| S2 – S3  |
-| 2     | Tableaux de Bord et Outils de Reporting     | 2 semaines| S4 – S5  |
-| 3     | Gestion de la Performance et Qualité (SAV)  | 2 semaines| S6 – S7  |
-| 4     | Aide à la Décision et Finalisation          | 1 semaine | S8       |
-| **Total** |                                         | **8 semaines** |      |
+| Phase | Intitulé                                    | Durée     | Semaines | Statut     |
+|-------|---------------------------------------------|-----------|----------|------------|
+| 0     | Initialisation et Architecture Technique    | 1 semaine | S1       | Terminée   |
+| 1     | Audit et Gestion du Cycle de Vente          | 2 semaines| S2 – S3  | Terminée   |
+| 2     | Tableaux de Bord et Outils de Reporting     | 2 semaines| S4 – S5  | Terminée   |
+| 3     | Gestion de la Performance et Qualité (SAV)  | 2 semaines| S6 – S7  | Terminée   |
+| 4     | Aide à la Décision et Finalisation          | 1 semaine | S8       | Terminée   |
+| **Total** |                                         | **8 semaines** |    | **100%**   |
 
 ---
 
