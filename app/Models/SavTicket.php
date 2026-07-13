@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\FaultType;
+use App\Models\SlaConfig;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -64,6 +65,11 @@ class SavTicket extends Model
     public function comments(): HasMany
     {
         return $this->hasMany(TicketComment::class);
+    }
+
+    public function slaConfig()
+    {
+        return $this->hasOne(SlaConfig::class, 'priority', 'priority');
     }
 
     public function getResolutionTimeHoursAttribute(): ?float
